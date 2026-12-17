@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SGT University Admissions 2027 Open | NAAC A+ University in Gurugram</title>
+<meta name="description" content="Apply to SGT University, Gurugram: NAAC A+ accredited, 200+ programmes across 19 faculties, 275+ recruiters and a ₹42 LPA highest package. Get free admission counselling.">
+<meta name="theme-color" content="#184D99">
+<meta property="og:title" content="SGT University Admissions 2027 Open">
+<meta property="og:description" content="NAAC A+ | 200+ programmes | 19 faculties | ₹42 LPA highest package. Get free counselling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Spectral:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+
+<!--
+  =====================================================================
+  SGT UNIVERSITY | COMMON ADMISSIONS LANDING PAGE (HTML prototype)
+  ---------------------------------------------------------------------
+  Brand system taken from sgtuniversity.ac.in:
+    Headings  : Spectral (600)        Body : Lato (400/700/900)
+    Navy      : #184D99 / #134080     Yellow CTA : #FFD11A
+    Orange    : #F37021               Soft grey  : #F6F6F6   Text : #383838
+
+  Sections (each maps 1:1 to a Next.js component):
+    1. <Hero/>            animated interactive banner + <LeadForm/> + ranking ticker
+    2. <WhySGT/>          stats counters + rankings & accreditations
+    3. <Programmes/>      filterable faculty explorer (opens <LeadModal/>)
+    4. <LearningByDoing/> bento grid of centres of excellence
+    5. <Placements/>      placement metrics, recruiter marquee, global exposure
+    6. <Admissions/>      4-step process, scholarships, FAQ, final CTA
+  Shared: <Header/>, <LeadForm/> (template below), <LeadModal/>, <MobileCTABar/>, <Footer/>
+
+  Lead capture: see submitLead() in the script. It currently simulates a
+  successful submit. Wire it to NoPaperForms (used on the current LP) or to
+  a Next.js route handler (/api/lead). GTM dataLayer events are already pushed.
+  =====================================================================
+-->
+
+<style>
+/* ============ 1. DESIGN TOKENS ============ */
+:root{
+  --navy:#184D99; --navy-600:#1D58AE; --navy-700:#134080; --navy-800:#0E3168; --navy-900:#0A2350; --navy-950:#061634;
+  --sky:#3383FA; --yellow:#FFD11A; --yellow-600:#F2BF00; --orange:#F37021; --orange-600:#EA580C;
+  --ink:#383838; --ink-strong:#0F1B33; --muted:#5B6476; --line:#E4E8F0; --soft:#F6F6F6; --soft-blue:#F2F6FC;
+  --wa:#1FAF5A;
+  --font-head:'Spectral', Georgia, 'Times New Roman', serif;
+  --font-body:'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --shadow-md:0 18px 40px -20px rgba(15,27,51,.28);
+  --shadow-lg:0 40px 80px -32px rgba(6,22,52,.5);
+}
+
+/* ============ 2. BASE ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:96px}
+body{font-family:var(--font-body);font-size:16px;line-height:1.6;color:var(--ink);background:#fff;overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html.modal-lock{overflow:hidden}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+ul{list-style:none}
+[hidden]{display:none!important}
+main{overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--font-head);font-weight:600;line-height:1.08;color:var(--ink-strong);letter-spacing:-.015em}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px;border-radius:10px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.container{width:min(1320px,100% - 40px);margin-inline:auto}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.icon--sm{width:16px;height:16px}
+.icon--lg{width:26px;height:26px}
+
+/* Reveal on scroll (only when JS is on) */
+.js [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+.js [data-reveal].is-in{opacity:1;transform:none}
+
+/* ============ 3. TYPE + BUTTONS ============ */
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--navy)}
+/* .eyebrow::before{content:"";width:28px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--yellow),var(--orange))} */
+.eyebrow--light{color:var(--yellow)}
+.h2{font-size:clamp(34px,4.6vw,58px);margin-top:16px}
+.h2 em{font-style:italic;font-weight:500;color:var(--navy)}
+.h2--light{color:#fff}
+.h2--light em{color:var(--yellow)}
+.lead{font-size:clamp(16px,1.25vw,18px);color:var(--muted);max-width:600px;margin-top:18px}
+.lead--light{color:rgba(255,255,255,.72)}
+.sec{position:relative;padding:clamp(80px,9vw,128px) 0}
+.sec-head{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:end;margin-bottom:56px}
+.sec-head .lead{margin-top:0;justify-self:end}
+
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 28px;border-radius:999px;font-weight:900;font-size:15px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;isolation:isolate;transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .3s,color .3s,border-color .3s}
+.btn .icon{transition:transform .35s var(--ease)}
+.btn:hover .icon{transform:translateX(3px)}
+.btn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .9s var(--ease)}
+.btn:hover::after{transform:translateX(120%)}
+.btn--yellow{background:var(--yellow);color:#151515;box-shadow:0 14px 30px -14px rgba(255,209,26,.9)}
+.btn--yellow:hover{transform:translateY(-2px);box-shadow:0 20px 36px -14px rgba(255,209,26,.95)}
+.btn--navy{background:var(--navy);color:#fff;box-shadow:0 14px 30px -16px rgba(24,77,153,.9)}
+.btn--navy:hover{background:var(--navy-700);transform:translateY(-2px)}
+.btn--ghost{background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(10px)}
+.btn--ghost:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45)}
+.btn--outline{border:1.5px solid var(--line);color:var(--ink-strong);background:#fff}
+.btn--outline:hover{border-color:var(--navy);color:var(--navy)}
+.btn--wa{background:var(--wa);color:#fff}
+.btn--wa:hover{filter:brightness(1.05);transform:translateY(-2px)}
+.btn--sm{height:46px;padding:0 22px;font-size:14px}
+.btn--block{width:100%;height:56px;border-radius:14px}
+.btn.is-loading{pointer-events:none;color:transparent!important}
+.btn.is-loading::before{content:"";position:absolute;top:calc(50% - 11px);left:calc(50% - 11px);width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(0,0,0,.2);border-top-color:#151515;animation:spin .7s linear infinite}
+.link-btn{font-weight:700;font-size:14px;color:var(--navy);text-decoration:underline;text-underline-offset:3px;margin-top:14px}
+
+/* ============ 4. HEADER ============ */
+.progress{position:fixed;top:0;left:0;z-index:80;width:100%;height:3px;transform-origin:0 50%;transform:scaleX(var(--p,0));background:linear-gradient(90deg,var(--yellow),var(--orange))}
+.header{position:fixed;top:14px;left:0;right:0;z-index:60;transition:top .4s var(--ease)}
+.header .container{position:relative}
+.header__bar{display:flex;align-items:center;gap:18px;height:70px;padding:0 10px 0 20px;border-radius:20px;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border:1px solid rgba(255,255,255,.7);box-shadow:0 14px 44px -22px rgba(5,19,46,.6);transition:height .4s var(--ease),box-shadow .4s}
+.header.is-scrolled{top:8px}
+.header.is-scrolled .header__bar{height:62px;box-shadow:0 14px 40px -18px rgba(5,19,46,.35)}
+.brand{display:flex;align-items:center;gap:12px;flex:none}
+.brand img{height:42px;width:auto}
+.brand__fallback{display:none;font-family:var(--font-head);font-weight:700;font-size:23px;color:var(--navy);letter-spacing:-.01em}
+.brand.no-logo img{display:none}
+.brand.no-logo .brand__fallback{display:block}
+.naac{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--navy);color:#fff;font-size:11px;font-weight:900;letter-spacing:.06em;white-space:nowrap}
+.naac b{color:var(--yellow)}
+.nav{display:flex;gap:2px;margin-left:auto}
+.nav a{position:relative;padding:10px 13px;border-radius:10px;font-weight:700;font-size:14.5px;color:#2A3550;transition:color .2s,background .2s}
+.nav a:hover{background:var(--soft-blue);color:var(--navy)}
+.nav a.is-current{color:var(--navy)}
+.nav a.is-current::after{content:"";position:absolute;left:13px;right:13px;bottom:5px;height:2px;border-radius:2px;background:var(--yellow)}
+.header__actions{display:flex;align-items:center;gap:14px;margin-left:8px}
+.header__phone{display:flex;align-items:center;gap:10px;font-weight:900;color:var(--ink-strong);font-size:15px;line-height:1.15;white-space:nowrap}
+.header__phone small{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.icon-circle{width:40px;height:40px;border-radius:50%;background:var(--soft-blue);color:var(--navy);display:grid;place-items:center;flex:none}
+.burger{display:none;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--soft-blue);color:var(--navy)}
+.mnav{position:absolute;top:calc(100% + 10px);left:0;right:0;display:grid;gap:2px;padding:12px;border-radius:20px;background:#fff;box-shadow:var(--shadow-lg);opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.mnav a{padding:14px 16px;border-radius:12px;font-weight:700;color:var(--ink-strong)}
+.mnav a:hover{background:var(--soft-blue)}
+.mnav .btn{margin-top:8px}
+.header.is-open .mnav{opacity:1;transform:none;pointer-events:auto}
+
+/* ============ 5. HERO ============ */
+.hero{position:relative;isolation:isolate;overflow:hidden;color:#fff;min-height:max(760px,100svh);padding-top:138px;display:flex;flex-direction:column;background:linear-gradient(165deg,#0D2E63 0%,#081F47 48%,#05132E 100%)}
+.hero__bg{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.hero__grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:72px 72px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 35%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 80% 70% at 50% 35%,#000 20%,transparent 75%)}
+.aurora{position:absolute;border-radius:50%;filter:blur(90px);will-change:transform}
+.aurora--1{width:560px;height:560px;background:#1F6FE0;opacity:.55;top:-180px;right:-100px;animation:drift1 18s ease-in-out infinite alternate}
+.aurora--2{width:460px;height:460px;background:var(--orange);opacity:.2;bottom:-160px;left:-140px;animation:drift2 22s ease-in-out infinite alternate}
+.aurora--3{width:380px;height:380px;background:var(--yellow);opacity:.12;top:28%;left:36%;animation:drift3 26s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(-140px,90px) scale(1.15)}}
+@keyframes drift2{to{transform:translate(160px,-80px) scale(1.2)}}
+@keyframes drift3{to{transform:translate(-120px,120px) scale(.85)}}
+.hero__canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero__inner{flex:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:64px;align-items:center;padding-bottom:132px}
+
+.live-pill{display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:13px;font-weight:700;color:rgba(255,255,255,.9)}
+.live-pill b{color:var(--yellow)}
+.live-pill__dot{position:relative;width:9px;height:9px;border-radius:50%;background:var(--yellow)}
+.live-pill__dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--yellow);animation:ping 1.8s var(--ease) infinite}
+@keyframes ping{from{transform:scale(1);opacity:.8}to{transform:scale(3);opacity:0}}
+
+.hero__title{font-size:clamp(40px,5.2vw,74px);color:#fff;margin-top:22px;line-height:1.03;letter-spacing:-.025em}
+.hero__title .l{display:block}
+.rotator{position:relative;display:inline-block;color:var(--yellow);font-style:italic;font-weight:500;padding-right:.06em}
+.rotator__word{display:inline-block;transition:transform .55s var(--ease),opacity .55s var(--ease),filter .55s var(--ease)}
+.rotator__word.is-out{transform:translateY(-40%);opacity:0;filter:blur(6px)}
+.rotator__word.is-pre{transform:translateY(40%);opacity:0;filter:blur(6px);transition:none}
+.rotator__swoosh{position:absolute;left:0;bottom:-.1em;width:100%;height:.24em;overflow:visible}
+.rotator__swoosh path{fill:none;stroke:var(--orange);stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s .25s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hero__sub{font-size:clamp(16px,1.3vw,18.5px);color:rgba(255,255,255,.76);max-width:560px;margin-top:22px}
+.hero__sub strong{color:#fff;font-weight:700}
+
+.interest{margin-top:26px}
+.interest__label{font-size:12px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.chip{padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);font-size:14px;font-weight:700;color:rgba(255,255,255,.88);transition:all .3s var(--ease)}
+.chip:hover{border-color:var(--yellow);color:#fff;transform:translateY(-2px)}
+.chip.is-active{background:var(--yellow);border-color:var(--yellow);color:#151515}
+
+.hero__ctas{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:30px}
+.hero__proof{display:flex;margin-top:34px;padding-top:24px;border-top:1px solid rgba(255,255,255,.12);max-width:560px}
+.hero__proof > div{flex:1;padding-right:18px}
+.hero__proof > div + div{padding-left:22px;border-left:1px solid rgba(255,255,255,.12)}
+.hero__proof b{display:block;font-family:var(--font-head);font-weight:600;font-size:30px;color:#fff;line-height:1.1}
+.hero__proof span{font-size:13px;color:rgba(255,255,255,.6)}
+
+/* Floating badges around the form (mouse parallax via --px/--py) */
+.hero__formwrap{position:relative;justify-self:end;width:100%;max-width:470px}
+.fbadge{position:absolute;z-index:3;transform:translate3d(calc(var(--px,0) * var(--depth,18) * 1px),calc(var(--py,0) * var(--depth,18) * 1px),0);transition:transform .5s ease-out}
+.fbadge__inner{display:flex;align-items:center;gap:12px;padding:11px 18px 11px 11px;border-radius:18px;background:rgba(255,255,255,.97);color:var(--ink-strong);box-shadow:0 24px 50px -20px rgba(0,0,0,.6);animation:floaty 6s ease-in-out infinite;animation-delay:var(--fd,0s)}
+.fbadge__ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--navy);color:var(--yellow)}
+.fbadge b{display:block;font-family:var(--font-head);font-size:19px;line-height:1.1}
+.fbadge small{display:block;font-size:12px;color:var(--muted);font-weight:700;line-height:1.3}
+.fbadge--1{top:-34px;left:-74px;--depth:26}
+.fbadge--2{bottom:118px;left:-150px;--depth:38;--fd:-2s}
+.fbadge--3{bottom:-52px;right:24px;--depth:20;--fd:-4s}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* Lead card */
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+.lead-shell{position:relative;padding:2px;border-radius:30px;background:conic-gradient(from var(--ang),rgba(255,209,26,.95),rgba(243,112,33,.9),rgba(51,131,250,.9),rgba(255,255,255,.4),rgba(255,209,26,.95));animation:spinAng 8s linear infinite;box-shadow:0 50px 100px -40px rgba(0,0,0,.8)}
+@keyframes spinAng{to{--ang:360deg}}
+.lead-shell.is-pulse{animation:spinAng 8s linear infinite,pulseRing 1.2s ease-out 2}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(255,209,26,.65),0 50px 100px -40px rgba(0,0,0,.8)}100%{box-shadow:0 0 0 22px rgba(255,209,26,0),0 50px 100px -40px rgba(0,0,0,.8)}}
+.lead-card{position:relative;border-radius:28px;background:#fff;color:var(--ink);padding:28px 28px 22px}
+.lead-card__head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.lead-card__title{font-size:28px;color:var(--ink-strong)}
+.lead-card__title em{font-style:italic;color:var(--navy);font-weight:500}
+.lead-card__sub{font-size:14px;color:var(--muted);margin-top:6px;max-width:300px;line-height:1.5}
+.seal{position:relative;width:78px;height:78px;flex:none;margin:-6px -4px 0 0}
+.seal svg{width:100%;height:100%;animation:spin 18s linear infinite}
+.seal text{font-family:var(--font-body);font-weight:900;font-size:9px;fill:var(--navy)}
+.seal__core{position:absolute;inset:20px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;color:#151515}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Lead form */
+.lead-form__meta{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:20px 0 9px}
+.lead-form__meta b{color:var(--navy)}
+.lead-form__time{display:inline-flex;align-items:center;gap:6px}
+.lead-form__progress{height:4px;border-radius:4px;background:#EEF1F6;overflow:hidden;margin-bottom:18px}
+.lead-form__progress span{display:block;height:100%;width:50%;border-radius:4px;background:linear-gradient(90deg,var(--navy),var(--sky));transition:width .6s var(--ease)}
+.lead-form[data-step="2"] .lead-form__progress span{width:100%}
+.lead-form__viewport{position:relative;margin:-5px;padding:5px;overflow:hidden;transition:height .45s var(--ease)}
+.lead-form .btn{box-shadow:none}
+.lead-form__step{border:0;min-width:0;display:grid;gap:12px;transition:opacity .45s var(--ease),transform .45s var(--ease),visibility 0s linear .45s}
+.lead-form__step.is-active{transition-delay:0s}
+.lead-form__step:not(.is-active){position:absolute;top:5px;left:5px;right:5px;opacity:0;visibility:hidden;pointer-events:none}
+.lead-form__step[data-step="1"]:not(.is-active){transform:translateX(-40px)}
+.lead-form__step[data-step="2"]:not(.is-active){transform:translateX(40px)}
+
+.field{position:relative;display:block}
+.field__input{width:100%;height:56px;padding:22px 16px 6px;border:1.5px solid var(--line);border-radius:14px;background:#F9FAFC;font-size:15.5px;color:var(--ink-strong);transition:border-color .25s,box-shadow .25s,background .25s;-webkit-appearance:none;appearance:none}
+.field__input:hover{border-color:#CBD3E1}
+.field__input:focus{outline:none;border-color:var(--navy);background:#fff;box-shadow:0 0 0 4px rgba(24,77,153,.12)}
+.field__label{position:absolute;left:17px;top:17px;font-size:15px;color:#7A8394;pointer-events:none;transition:all .2s var(--ease)}
+.field__input:focus + .field__label,.field__input:not(:placeholder-shown) + .field__label,.field--select .field__label{top:8px;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--navy)}
+.field--select .field__input{padding-right:40px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23184D99' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.field--phone .field__input{padding-left:66px}
+.field--phone .field__label{left:66px}
+.field__prefix{position:absolute;left:1.5px;top:1.5px;height:53px;width:54px;display:grid;place-items:center;font-weight:900;font-size:14px;color:var(--ink-strong);border-right:1.5px solid var(--line);border-radius:12.5px 0 0 12.5px;background:#EFF3F9;z-index:1}
+.field__error{display:none;font-size:12.5px;font-weight:700;color:#D92D20;margin:6px 0 0 4px}
+.field.is-invalid .field__input{border-color:#F04438;background:#FFF8F7}
+.field.is-invalid .field__error{display:block}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px;border-radius:14px;background:#EFF3F9}
+.seg__opt{position:relative;cursor:pointer}
+.seg__opt input{position:absolute;opacity:0;pointer-events:none}
+.seg__opt span{display:grid;place-items:center;height:40px;border-radius:10px;font-weight:900;font-size:13.5px;color:var(--muted);transition:all .25s var(--ease)}
+.seg__opt input:checked + span{background:#fff;color:var(--navy);box-shadow:0 4px 12px -4px rgba(15,27,51,.25)}
+.seg__opt input:focus-visible + span{outline:3px solid var(--yellow)}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.5;color:var(--muted);cursor:pointer;margin-top:2px}
+.consent input{-webkit-appearance:none;appearance:none;width:18px;height:18px;flex:none;margin-top:1px;border:1.5px solid #B8C1D1;border-radius:5px;background:#fff;display:grid;place-items:center;cursor:pointer;transition:all .2s}
+.consent input:checked{background:var(--navy);border-color:var(--navy)}
+.consent input:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translate(0,-1px) rotate(45deg)}
+.consent a{color:var(--navy);font-weight:700;text-decoration:underline}
+.consent.is-invalid input{border-color:#F04438;box-shadow:0 0 0 3px rgba(240,68,56,.15)}
+.consent.is-invalid span{color:#B42318}
+.lead-form__actions{display:flex;gap:10px;margin-top:2px}
+.btn-back{width:56px;height:56px;flex:none;border-radius:14px;border:1.5px solid var(--line);display:grid;place-items:center;color:var(--ink-strong);transition:border-color .2s,color .2s}
+.btn-back:hover{border-color:var(--navy);color:var(--navy)}
+.lead-form__secure{display:flex;align-items:center;justify-content:center;gap:7px;font-size:12.5px;color:var(--muted);margin-top:14px}
+.lead-form__success{display:none;text-align:center;padding:18px 4px 4px}
+.lead-form.is-done .lead-form__main{display:none}
+.lead-form.is-done .lead-form__success{display:block;animation:fadeUp .6s var(--ease)}
+.lead-form__success h3{font-size:28px;margin-top:16px}
+.lead-form__success p{color:var(--muted);margin:10px auto 22px;max-width:340px;font-size:15px}
+.success-actions{display:grid;gap:10px}
+.success-check{width:76px;height:76px;margin:0 auto}
+.success-check circle{fill:#EAF7EF;stroke:var(--wa);stroke-width:2.5;stroke-dasharray:160;stroke-dashoffset:160}
+.success-check path{fill:none;stroke:var(--wa);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50;stroke-dashoffset:50}
+.lead-form.is-done .success-check circle{animation:dash .7s var(--ease) forwards}
+.lead-form.is-done .success-check path{animation:dash .5s .55s var(--ease) forwards}
+@keyframes dash{to{stroke-dashoffset:0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* Ranking ticker */
+.ticker{position:absolute;left:0;right:0;bottom:0;z-index:2;border-top:1px solid rgba(255,255,255,.1);background:rgba(4,15,38,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);overflow:hidden}
+.ticker__track{display:flex;width:max-content;animation:marquee 50s linear infinite}
+.ticker:hover .ticker__track{animation-play-state:paused}
+.ticker__item{display:flex;align-items:center;gap:12px;padding:21px 34px;white-space:nowrap;font-size:14.5px;color:rgba(255,255,255,.68)}
+.ticker__item b{color:#fff;font-weight:900}
+.ticker__item .icon{color:var(--yellow)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ============ 6. WHY SGT ============ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.stat{position:relative;overflow:hidden;padding:28px 26px 26px;border-radius:22px;background:#fff;border:1px solid var(--line);transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .45s}
+.stat::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--yellow),var(--orange));transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.stat:hover{transform:translateY(-6px);box-shadow:var(--shadow-md);border-color:transparent}
+.stat:hover::after{transform:scaleX(1)}
+.stat__icon{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;background:var(--soft-blue);color:var(--navy);transition:background .35s,color .35s}
+.stat:hover .stat__icon{background:var(--navy);color:var(--yellow)}
+.stat__num{font-family:var(--font-head);font-weight:600;font-size:clamp(36px,3.3vw,48px);line-height:1;color:var(--navy-900);margin-top:22px;letter-spacing:-.02em}
+.stat__label{color:var(--muted);font-weight:700;font-size:14.5px;margin-top:8px}
+
+.ranks-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:88px 0 26px}
+.ranks-head h3{font-size:clamp(26px,2.6vw,34px)}
+.ranks-head p{color:var(--muted);font-size:15px;max-width:420px}
+.ranks{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.rank{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:186px;padding:24px;border-radius:22px;background:linear-gradient(180deg,#fff,#F7F9FC);border:1px solid var(--line);transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+.rank:hover{transform:translateY(-6px);box-shadow:var(--shadow-md)}
+.rank__value{font-family:var(--font-head);font-weight:600;font-size:42px;line-height:1;color:var(--navy);letter-spacing:-.02em}
+.rank__value small{font-size:18px;font-weight:500;margin-right:2px}
+.rank__name{font-weight:900;color:var(--ink-strong);font-size:15px;line-height:1.35;margin-top:18px}
+.rank__meta{font-size:13px;color:var(--muted);margin-top:4px}
+.rank--feature{background:linear-gradient(150deg,var(--navy),var(--navy-950));border-color:transparent;color:#fff}
+.rank--feature .rank__value{color:var(--yellow);font-size:56px}
+.rank--feature .rank__name{color:#fff}
+.rank--feature .rank__meta{color:rgba(255,255,255,.7)}
+.rank--feature::before{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,209,26,.35),transparent 70%)}
+
+/* ============ 7. PROGRAMMES ============ */
+.programs{background:var(--soft-blue)}
+.programs::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(24,77,153,.08) 1px,transparent 1px);background-size:22px 22px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 40%);mask-image:linear-gradient(180deg,#000,transparent 40%);pointer-events:none}
+.pcontrols{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:30px;position:relative}
+.tabs{position:relative;display:flex;gap:2px;padding:6px;border-radius:999px;background:#fff;border:1px solid var(--line);overflow-x:auto;scrollbar-width:none;max-width:100%}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;padding:10px 12px;border-radius:999px;font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;transition:color .3s}
+.tab:hover{color:var(--navy)}
+.tab.is-active{color:#fff}
+.tab__count{font-size:11px;font-weight:900;padding:2px 7px;border-radius:999px;background:var(--soft-blue);color:var(--navy);transition:all .3s}
+.tab.is-active .tab__count{background:rgba(255,255,255,.18);color:#fff}
+.tabs__ind{position:absolute;z-index:0;top:6px;bottom:6px;left:0;width:0;border-radius:999px;background:var(--navy);transition:left .45s var(--ease),width .45s var(--ease)}
+.search{position:relative;flex:none;width:230px}
+.search .icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{width:100%;height:50px;padding:0 18px 0 46px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:15px;transition:border-color .25s,box-shadow .25s}
+.search input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(24,77,153,.12)}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;transition:opacity .18s}
+.pgrid.is-filtering{opacity:0}
+.pcard{position:relative;height:340px;border-radius:22px;overflow:hidden;isolation:isolate;color:#fff;cursor:pointer;background:radial-gradient(circle at 80% 10%,rgba(51,131,250,.45),transparent 55%),linear-gradient(150deg,var(--navy-700),var(--navy-950));transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.pcard.pop{animation:cardIn .55s var(--ease) both;animation-delay:calc(var(--i,0) * 35ms)}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.pcard__mark{position:absolute;right:-28px;top:34px;width:190px;height:190px;z-index:-3;color:rgba(255,255,255,.08);stroke-width:1.2}
+.pcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .9s var(--ease)}
+.pcard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,22,52,.05) 15%,rgba(6,22,52,.55) 52%,rgba(6,22,52,.96) 100%);transition:background .5s}
+.pcard:hover{transform:translateY(-8px);box-shadow:0 30px 60px -28px rgba(6,22,52,.6)}
+.pcard:hover img{transform:scale(1.08)}
+.pcard__tag{position:absolute;top:16px;left:16px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);font-size:10.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.pcard__badge{position:absolute;top:16px;right:16px;padding:6px 10px;border-radius:999px;background:var(--yellow);color:#151515;font-size:10.5px;font-weight:900;letter-spacing:.04em}
+.pcard__body{position:absolute;left:0;right:0;bottom:0;padding:22px}
+.pcard__name{font-size:23px;line-height:1.15;color:#fff}
+.pcard__programs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pcard__programs span{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2)}
+.pcard__cta{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;margin-top:0;max-height:0;opacity:0;overflow:hidden;color:#fff;font-weight:900;font-size:14px;transition:max-height .45s var(--ease),opacity .45s var(--ease),margin .45s var(--ease)}
+.pcard__cta i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--yellow);color:#151515;flex:none}
+.pcard:hover .pcard__cta,.pcard:focus-within .pcard__cta{max-height:60px;opacity:1;margin-top:16px}
+@media (hover:none){.pcard__cta{max-height:60px;opacity:1;margin-top:16px}}
+.pcta{display:flex;flex-direction:column;justify-content:space-between;height:340px;padding:28px;border-radius:22px;background:linear-gradient(150deg,var(--yellow),#FFC300);color:#151515;position:relative;overflow:hidden}
+.pcta::after{content:"";position:absolute;right:-60px;bottom:-60px;width:220px;height:220px;border-radius:50%;border:30px solid rgba(255,255,255,.25)}
+.pcta h3{font-size:26px;color:#151515}
+.pcta p{font-size:14.5px;margin-top:10px;color:#3A3216}
+.pcta .btn{background:#151515;color:#fff;align-self:flex-start;position:relative;z-index:1}
+.pempty{padding:48px 20px;text-align:center;border:1.5px dashed #C9D3E3;border-radius:22px;color:var(--muted);margin-bottom:18px}
+.pempty b{display:block;font-family:var(--font-head);font-size:24px;color:var(--ink-strong);margin-bottom:6px}
+
+/* ============ 8. LEARNING BY DOING (dark bento) ============ */
+.dark{background:radial-gradient(900px 500px at 85% 0%,rgba(31,111,224,.35),transparent 60%),linear-gradient(180deg,var(--navy-950),#04102A);color:#fff;overflow:hidden}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(230px,auto);gap:18px;grid-template-areas:"a a b b" "a a c d" "e e f g"}
+.tile{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:28px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);transition:border-color .4s,transform .5s var(--ease)}
+.tile::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,209,26,.16),transparent 45%);opacity:0;transition:opacity .4s}
+.tile:hover{border-color:rgba(255,209,26,.35);transform:translateY(-4px)}
+.tile:hover::before{opacity:1}
+.tile__icon{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(255,209,26,.12);color:var(--yellow);border:1px solid rgba(255,209,26,.2)}
+.tile__kicker{font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.tile h3{font-size:clamp(22px,2vw,28px);color:#fff;margin-top:8px}
+.tile p{color:rgba(255,255,255,.7);font-size:15px;margin-top:10px;max-width:460px}
+.tile__big{font-family:var(--font-head);font-weight:600;font-size:46px;line-height:1;color:var(--yellow);letter-spacing:-.02em}
+.tile__big small{display:block;font-family:var(--font-body);font-size:13px;font-weight:700;color:rgba(255,255,255,.6);letter-spacing:0;margin-top:6px}
+.tile--a{grid-area:a;padding:36px;background:radial-gradient(500px circle at 100% 0%,rgba(51,131,250,.28),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}
+.tile--a h3{font-size:clamp(28px,3vw,40px)}
+.tile--b{grid-area:b}.tile--c{grid-area:c}.tile--d{grid-area:d}.tile--e{grid-area:e}.tile--f{grid-area:f}.tile--g{grid-area:g}
+.ecg{width:100%;height:140px;margin-top:auto}
+.ecg path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ecg .base{stroke:rgba(255,255,255,.12);stroke-width:2}
+.ecg .pulse{stroke:var(--yellow);stroke-width:3;stroke-dasharray:.22 .78;stroke-dashoffset:1;animation:ecg 2.8s linear infinite;filter:drop-shadow(0 0 6px rgba(255,209,26,.8))}
+@keyframes ecg{to{stroke-dashoffset:0}}
+.tile--e img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.28;transition:transform .9s var(--ease),opacity .5s}
+.tile--e:hover img{transform:scale(1.05);opacity:.36}
+.tile--e::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(4,16,42,.95) 30%,rgba(4,16,42,.55))}
+.partners{display:flex;flex-wrap:wrap;gap:8px}
+.partners span{padding:7px 13px;border-radius:999px;font-size:13px;font-weight:900;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+.split-nums{display:flex;gap:28px}
+
+/* ============ 9. PLACEMENTS + GLOBAL ============ */
+.place{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.pmetrics{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pm{padding:26px;border-radius:24px;border:1px solid var(--line);background:#fff}
+.pm--big{grid-column:span 2;position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:34px;background:linear-gradient(150deg,var(--navy),var(--navy-950));color:#fff;border:0}
+.pm__label{font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.pm--big .pm__label{color:rgba(255,255,255,.65)}
+.pm__value{font-family:var(--font-head);font-weight:600;font-size:clamp(44px,4.4vw,64px);line-height:1;color:var(--navy-900);margin-top:12px;letter-spacing:-.02em}
+.pm--big .pm__value{color:var(--yellow);font-size:clamp(56px,6vw,84px)}
+.pm__note{font-size:14px;color:var(--muted);margin-top:8px}
+.pm--big .pm__note{color:rgba(255,255,255,.7)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px}
+.bars i{display:block;width:14px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--yellow),rgba(255,209,26,.25));height:var(--h);transform:scaleY(0);transform-origin:bottom;transition:transform 1s var(--ease);transition-delay:calc(var(--n) * 90ms)}
+.is-in .bars i{transform:scaleY(1)}
+.ring{position:relative;width:96px;height:96px;margin-top:6px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .track{stroke:#EEF1F6}
+.ring .val{stroke:url(#ringGrad);stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:264;transition:stroke-dashoffset 1.8s var(--ease) .2s}
+.is-in .ring .val{stroke-dashoffset:0}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-head);font-size:24px;color:var(--navy-900)}
+.marquee{margin-top:72px;display:grid;gap:14px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.marquee__row{display:flex;width:max-content;animation:marquee 55s linear infinite}
+.marquee__row--rev{animation-direction:reverse;animation-duration:60s}
+.marquee:hover .marquee__row{animation-play-state:paused}
+.logo-chip{display:flex;align-items:center;height:68px;padding:0 30px;margin-right:14px;border-radius:16px;border:1px solid var(--line);background:#fff;font-weight:900;font-size:19px;color:#566179;letter-spacing:-.01em;white-space:nowrap;transition:color .3s,border-color .3s}
+.logo-chip:hover{color:var(--navy);border-color:var(--navy)}
+.marquee-cap{text-align:center;margin-top:18px;font-size:14px;color:var(--muted)}
+
+.global{position:relative;overflow:hidden;margin-top:96px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:60px;border-radius:32px;color:#fff;background:radial-gradient(600px circle at 100% 50%,rgba(51,131,250,.35),transparent 60%),linear-gradient(135deg,var(--navy-800),var(--navy-950))}
+.global h3{color:#fff;font-size:clamp(30px,3.4vw,46px);margin-top:16px}
+.global h3 em{font-style:italic;font-weight:500;color:var(--yellow)}
+.global p{color:rgba(255,255,255,.72);margin-top:16px;max-width:520px}
+.uni-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.uni-chips span{padding:7px 13px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.88)}
+.alum{display:flex;align-items:center;gap:14px;margin-top:28px;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);max-width:460px}
+.alum b{display:block;color:#fff}
+.alum small{color:rgba(255,255,255,.65);font-size:13px}
+.orbit{--o:420px;position:relative;width:var(--o);max-width:100%;aspect-ratio:1;margin:auto}
+.orbit__ring--1 .orbit__item{--r:calc(var(--o) / 2)}
+.orbit__ring--2 .orbit__item{--r:calc(var(--o) * .28)}
+.orbit__ring{position:absolute;border-radius:50%;border:1px dashed rgba(255,255,255,.2);animation:spin 50s linear infinite}
+.orbit__ring--1{inset:0}
+.orbit__ring--2{inset:22%;animation-duration:34s;animation-direction:reverse}
+.orbit__item{position:absolute;top:50%;left:50%;transform:rotate(var(--a)) translateX(var(--r)) rotate(calc(var(--a) * -1))}
+.orbit__chip{display:block;translate:-50% -50%;padding:8px 14px;border-radius:999px;background:#fff;color:var(--navy-900);font-weight:900;font-size:13px;white-space:nowrap;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);animation:spin 50s linear infinite reverse}
+.orbit__ring--2 .orbit__chip{animation-duration:34s;animation-direction:normal}
+.orbit__dot{display:block;translate:-50% -50%;width:12px;height:12px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 6px rgba(255,209,26,.18)}
+.orbit__core{position:absolute;inset:36%;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 30% 30%,#FFE066,var(--yellow) 45%,#F2B700);color:#151515;box-shadow:0 0 0 12px rgba(255,209,26,.12),0 0 60px rgba(255,209,26,.45)}
+.orbit__core b{display:block;font-family:var(--font-head);font-size:clamp(22px,2.4vw,30px);line-height:1}
+.orbit__core small{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.orbit__core::before{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px solid rgba(255,209,26,.5);animation:ping 2.6s var(--ease) infinite}
+
+/* ============ 10. ADMISSIONS + FAQ + CTA ============ */
+.admissions{background:var(--soft)}
+.steps{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:8px}
+.steps__line{position:absolute;top:33px;left:12.5%;right:12.5%;height:2px;background:#DCE2EC}
+.steps__line span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--yellow),var(--orange));transition:width 1.8s var(--ease)}
+.steps.is-in .steps__line span{width:100%}
+.step{position:relative;text-align:center;padding:0 6px}
+.step__num{position:relative;z-index:1;width:66px;height:66px;margin:0 auto 22px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid #DCE2EC;font-family:var(--font-head);font-weight:600;font-size:26px;color:var(--navy);transition:all .6s var(--ease);transition-delay:calc(var(--s) * 380ms + .2s)}
+.steps.is-in .step__num{background:var(--navy);border-color:var(--yellow);color:var(--yellow);box-shadow:0 0 0 8px rgba(255,209,26,.15)}
+.step h3{font-size:22px}
+.step p{color:var(--muted);font-size:15px;margin-top:8px}
+
+.faq-wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:64px;margin-top:110px;align-items:start}
+.faq-side{position:sticky;top:110px}
+.side-cards{display:grid;gap:14px;margin-top:30px}
+.scard{display:flex;gap:16px;align-items:flex-start;padding:22px;border-radius:20px;background:#fff;border:1px solid var(--line)}
+.scard--yellow{background:linear-gradient(150deg,#FFF6CC,#FFEDA3);border-color:#F8DE7A}
+.scard__ico{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--navy);color:var(--yellow)}
+.scard h4{font-family:var(--font-head);font-size:21px}
+.scard p{font-size:14.5px;color:var(--muted);margin-top:4px}
+.scard--yellow p{color:#5A4A12}
+.scard .link-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;text-decoration:none;color:var(--navy-900)}
+.contact-list{display:grid;gap:8px;margin-top:8px}
+.contact-list a{display:flex;align-items:center;gap:10px;font-weight:900;color:var(--ink-strong);font-size:15px}
+.contact-list a:hover{color:var(--navy)}
+.faq{border-top:1px solid #DCE2EC}
+.faq-item{border-bottom:1px solid #DCE2EC}
+.faq-item__q{display:flex;width:100%;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;text-align:left;font-weight:900;font-size:17.5px;color:var(--ink-strong);transition:color .2s}
+.faq-item__q:hover{color:var(--navy)}
+.faq-item__ico{position:relative;width:34px;height:34px;flex:none;border-radius:50%;background:#fff;border:1px solid var(--line);transition:background .3s,transform .45s var(--ease),border-color .3s}
+.faq-item__ico::before,.faq-item__ico::after{content:"";position:absolute;top:50%;left:50%;width:12px;height:2px;margin:-1px 0 0 -6px;border-radius:2px;background:var(--navy);transition:transform .45s var(--ease),background .3s}
+.faq-item__ico::after{transform:rotate(90deg)}
+.faq-item.is-open .faq-item__ico{background:var(--navy);border-color:var(--navy);transform:rotate(180deg)}
+.faq-item.is-open .faq-item__ico::before,.faq-item.is-open .faq-item__ico::after{background:var(--yellow)}
+.faq-item.is-open .faq-item__ico::after{transform:rotate(0)}
+.faq-item__a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.faq-item.is-open .faq-item__a{grid-template-rows:1fr}
+.faq-item__a > div{overflow:hidden}
+.faq-item__a p{padding:0 54px 24px 0;color:var(--muted);font-size:16px}
+
+.cta-band{position:relative;overflow:hidden;isolation:isolate;margin-top:110px;padding:72px 40px;border-radius:36px;text-align:center;color:#fff;background:linear-gradient(135deg,var(--navy),var(--navy-950))}
+.cta-band__blob{position:absolute;z-index:-1;border-radius:50%;filter:blur(70px)}
+.cta-band__blob--1{width:380px;height:380px;background:var(--sky);opacity:.45;top:-160px;left:-80px;animation:drift2 16s ease-in-out infinite alternate}
+.cta-band__blob--2{width:320px;height:320px;background:var(--orange);opacity:.3;bottom:-160px;right:-40px;animation:drift1 18s ease-in-out infinite alternate}
+.cta-band h2{color:#fff;font-size:clamp(34px,4.6vw,60px);max-width:820px;margin:16px auto 0}
+.cta-band h2 em{font-style:italic;font-weight:500;color:var(--yellow)}
+.cta-band p{color:rgba(255,255,255,.75);max-width:560px;margin:18px auto 0;font-size:17px}
+.cta-band__btns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:36px}
+
+/* ============ 11. FOOTER ============ */
+.footer{background:#04102A;color:rgba(255,255,255,.65);padding:64px 0 36px;font-size:14.5px}
+.footer__grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:40px}
+.footer__logo{display:inline-flex;padding:10px 14px;border-radius:14px;background:#fff}
+.footer__logo img{height:36px;width:auto}
+.footer h4{font-family:var(--font-body);font-size:12px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#fff;margin-bottom:16px}
+.footer ul{display:grid;gap:10px}
+.footer a:hover{color:var(--yellow)}
+.footer address{font-style:normal;margin-top:18px;line-height:1.7;max-width:320px}
+.footer__bottom{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,.1);font-size:13px}
+
+/* ============ 12. MODAL, MOBILE BAR, WA, TOAST ============ */
+.modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;visibility:hidden;opacity:0;transition:opacity .35s var(--ease),visibility 0s linear .35s}
+.modal.is-open{visibility:visible;opacity:1;transition:opacity .35s var(--ease)}
+.modal__backdrop{position:absolute;inset:0;background:rgba(4,14,36,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.modal__panel{position:relative;display:grid;grid-template-columns:.85fr 1.15fr;width:min(900px,100%);max-height:calc(100svh - 40px);overflow:auto;border-radius:28px;background:#fff;box-shadow:var(--shadow-lg);transform:translateY(26px) scale(.97);transition:transform .5s var(--ease)}
+.modal.is-open .modal__panel{transform:none}
+.modal__aside{position:relative;overflow:hidden;padding:42px 34px;color:#fff;background:radial-gradient(400px circle at 0% 100%,rgba(243,112,33,.35),transparent 60%),linear-gradient(160deg,var(--navy),var(--navy-950))}
+.modal__aside h3{color:#fff;font-size:32px;margin-top:14px}
+.modal__aside h3 em{font-style:italic;font-weight:500;color:var(--yellow)}
+.modal__aside ul{display:grid;gap:14px;margin-top:26px}
+.modal__aside li{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:rgba(255,255,255,.85)}
+.modal__aside li .icon{color:var(--yellow);margin-top:2px}
+.modal__aside .naac{margin-top:34px;background:rgba(255,255,255,.12)}
+.modal__body{padding:40px 34px 28px}
+.modal__title{font-size:28px;margin-top:12px;padding-right:30px}
+.modal__sub{color:var(--muted);font-size:14.5px;margin-top:6px}
+.modal__close{position:absolute;top:14px;right:14px;z-index:2;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#EFF3F9;color:var(--ink-strong);transition:background .2s,transform .3s var(--ease)}
+.modal__close:hover{background:#E2E8F2;transform:rotate(90deg)}
+
+.mbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:55;display:none;grid-template-columns:1fr 1fr 1.5fr;gap:8px;padding:8px;border-radius:20px;background:rgba(255,255,255,.97);box-shadow:0 20px 44px -12px rgba(5,19,46,.5);transform:translateY(160%);transition:transform .5s var(--ease)}
+.mbar.is-visible{transform:none}
+.mbar a,.mbar button{height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:14px}
+.mbar__call{background:var(--soft-blue);color:var(--navy)}
+.mbar__wa{background:#E7F7EE;color:#11804A}
+.mbar__apply{background:var(--yellow);color:#151515}
+.wa-float{position:fixed;right:24px;bottom:24px;z-index:55;display:flex;align-items:center;gap:0;height:58px;padding:0 17px;border-radius:999px;background:var(--wa);color:#fff;font-weight:900;font-size:14px;box-shadow:0 16px 36px -12px rgba(31,175,90,.8);transition:gap .4s var(--ease)}
+.wa-float span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .4s var(--ease)}
+.wa-float:hover{gap:10px}
+.wa-float:hover span{max-width:200px}
+.toast{position:fixed;left:50%;bottom:28px;z-index:120;display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:14px 20px;border-radius:14px;background:var(--navy-950);color:#fff;font-weight:700;font-size:14px;box-shadow:var(--shadow-lg);opacity:0;transform:translate(-50%,24px);pointer-events:none;transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.toast .icon{color:var(--yellow)}
+.toast.is-show{opacity:1;transform:translate(-50%,0)}
+
+/* ============ 13. RESPONSIVE ============ */
+@media (max-width:1279px){.fbadge{display:none}}
+@media (max-width:1180px){
+  .header__phone-text{display:none}
+  .stats,.ranks{grid-template-columns:repeat(2,1fr)}
+  .pgrid{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:1024px){
+  .nav{display:none}
+  .burger{display:grid}
+  .header__actions{margin-left:auto}
+  .hero__inner{grid-template-columns:1fr;gap:52px}
+  .hero__formwrap{justify-self:start;max-width:560px}
+  .sec-head{grid-template-columns:1fr;gap:16px}
+  .sec-head .lead{justify-self:start}
+  .pcontrols{flex-direction:column;align-items:stretch}
+  .search{width:100%}
+  .pgrid{grid-template-columns:repeat(2,1fr)}
+  .bento{grid-template-columns:repeat(2,1fr);grid-template-areas:"a a" "b b" "c d" "e e" "f g"}
+  .place,.global,.faq-wrap{grid-template-columns:1fr}
+  .faq-side{position:static}
+  .global{padding:44px}
+  .modal__panel{grid-template-columns:1fr;width:min(560px,100%)}
+  .modal__aside{display:none}
+}
+@media (max-width:767px){
+  .container{width:min(1240px,100% - 32px)}
+  .header{top:10px}
+  .header__bar{height:62px;padding:0 8px 0 14px;gap:10px}
+  .brand img{height:34px}
+  .header__phone,.header__cta{display:none}
+  .hero{padding-top:112px;min-height:0}
+  .hero__inner{padding-bottom:110px;gap:40px}
+  .hero__proof b{font-size:24px}
+  .hero__proof > div + div{padding-left:14px}
+  .hero__proof > div{padding-right:10px}
+  .lead-card{padding:24px 20px 20px}
+  .lead-card__title{font-size:25px}
+  .seal{width:66px;height:66px}
+  .seal__core{inset:17px}
+  .ticker__item{padding:17px 24px;font-size:13.5px}
+  .stats,.ranks{gap:12px}
+  .stat{padding:22px 18px}
+  .rank{padding:20px;min-height:170px}
+  .rank__value{font-size:34px}
+  .rank--feature .rank__value{font-size:46px}
+  .ranks-head{flex-direction:column;align-items:flex-start;margin-top:64px}
+  .pgrid{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:80%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin-right:-16px;padding-right:16px;scrollbar-width:none}
+  .pgrid::-webkit-scrollbar{display:none}
+  .pcard,.pcta{scroll-snap-align:start;height:360px}
+  .bento{grid-template-columns:1fr;grid-template-areas:"a" "b" "c" "d" "e" "f" "g";grid-auto-rows:auto}
+  .tile--a{padding:28px}
+  .pmetrics{grid-template-columns:1fr 1fr;gap:12px}
+  .pm{padding:20px}
+  .pm--big{padding:26px;flex-direction:column;align-items:flex-start}
+  .bars{height:70px}
+  .logo-chip{height:56px;font-size:16px;padding:0 22px}
+  .global{padding:34px 22px;margin-top:72px;border-radius:26px}
+  .orbit{--o:268px}
+  .hero__ctas .btn{width:100%}
+  .orbit__chip{font-size:12px;padding:6px 11px}
+  .steps{grid-template-columns:1fr;gap:28px;padding-left:4px}
+  .steps__line{top:0;bottom:0;left:37px;right:auto;width:2px;height:auto}
+  .steps__line span{width:100%;height:0;transition:height 1.8s var(--ease)}
+  .steps.is-in .steps__line span{width:100%;height:100%}
+  .step{display:grid;grid-template-columns:66px 1fr;gap:18px;text-align:left;align-items:start}
+  .step__num{margin:0}
+  .faq-wrap{margin-top:80px;gap:36px}
+  .faq-item__q{font-size:16px;padding:20px 0}
+  .faq-item__a p{padding-right:0}
+  .cta-band{padding:52px 22px;border-radius:28px;margin-top:80px}
+  .cta-band__btns .btn{width:100%}
+  .footer{padding-bottom:110px}
+  .footer__grid{grid-template-columns:1fr}
+  .wa-float{display:none}
+  .mbar{display:grid}
+  .toast{bottom:96px}
+  .modal{padding:0;place-items:end center}
+  .modal__panel{border-radius:26px 26px 0 0;max-height:92svh;transform:translateY(100%)}
+  .modal__body{padding:30px 20px calc(22px + env(safe-area-inset-bottom))}
+}
+@media (max-width:420px){
+  .row-2{grid-template-columns:1fr}
+  .naac{display:none}
+  .hero__proof span{font-size:12px}
+  .pmetrics{grid-template-columns:1fr}
+  .pm--big{grid-column:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important}
+  html{scroll-behavior:auto}
+  .ticker__track,.marquee__row{animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ ICON SPRITE (swap for lucide-react in Next.js) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5M22 10v6"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.6 18.5A2 2 0 0 0 6.3 21.5h11.4a2 2 0 0 0 1.7-3L14 9V3M7 15h10"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9z"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
+</svg>
+
+<div class="progress" aria-hidden="true"></div>
+
+<!-- ============ HEADER ============ -->
+<header class="header" id="top">
+  <div class="container">
+    <div class="header__bar">
+      <a href="#top" class="brand" aria-label="SGT University home">
+        <img src="https://admission-open.sgtuniversity.ac.in/assets/images/logo/sgt-logo.svg" alt="SGT University" width="150" height="42">
+        <span class="brand__fallback">SGT University</span>
+        <span class="naac"><svg class="icon icon--sm"><use href="#i-shield"/></svg>NAAC <b>A+</b></span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#why">Why SGT</a>
+        <a href="#programs">Programmes</a>
+        <a href="#experience">Learning</a>
+        <a href="#placements">Placements</a>
+        <a href="#admissions">Admissions</a>
+        <a href="#faqs">FAQs</a>
+      </nav>
+      <div class="header__actions">
+        <a class="header__phone" href="tel:18001025661" aria-label="Call toll-free 1800 102 5661">
+          <span class="icon-circle"><svg class="icon"><use href="#i-phone"/></svg></span>
+          <span class="header__phone-text"><small>Toll-free</small>1800 102 5661</span>
+        </a>
+        <button class="btn btn--yellow btn--sm header__cta" type="button" data-apply="header">Apply Now</button>
+        <button class="burger" type="button" aria-label="Open menu" aria-expanded="false"><svg class="icon icon--lg"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+    <div class="mnav" aria-label="Mobile">
+      <a href="#why">Why SGT</a>
+      <a href="#programs">Programmes</a>
+      <a href="#experience">Learning by Doing</a>
+      <a href="#placements">Placements</a>
+      <a href="#admissions">Admissions</a>
+      <a href="#faqs">FAQs</a>
+      <a href="tel:18001025661"><svg class="icon icon--sm" style="display:inline;vertical-align:-3px;margin-right:6px"><use href="#i-phone"/></svg>1800 102 5661 (Toll-free)</a>
+      <button class="btn btn--yellow btn--block" type="button" data-apply="mobile-menu">Apply Now</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- =====================================================================
+     SECTION 1: HERO (interactive animated banner + lead form)
+     ===================================================================== -->
+<section class="hero" aria-label="Admissions 2027">
+  <div class="hero__bg" aria-hidden="true">
+    <div class="aurora aurora--1"></div>
+    <div class="aurora aurora--2"></div>
+    <div class="aurora aurora--3"></div>
+    <div class="hero__grid"></div>
+    <canvas class="hero__canvas" id="heroCanvas"></canvas>
+  </div>
+
+  <div class="container hero__inner">
+    <div class="hero__copy">
+      <!-- <span class="live-pill" data-reveal><span class="live-pill__dot"></span><b>Admissions Open 2027</b> · Free counselling</span> -->
+
+      <h1 class="hero__title" data-reveal style="--d:.08s">
+        <span class="l">Become the</span>
+        <span class="l"><span class="rotator"><span class="rotator__word">Doctor</span><svg class="rotator__swoosh" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 14 C 70 4, 170 3, 296 9"/></svg></span></span>
+        <span class="l">the world needs.</span>
+      </h1>
+
+      <p class="hero__sub" data-reveal style="--d:.16s">Learn by doing at <strong>SGT University, Gurugram</strong>: a <strong>NAAC A+</strong> accredited university with <strong>200+ programmes</strong> across 19 faculties, Stanford Top 2% faculty and industry-partnered labs.</p>
+
+      <div class="interest" data-reveal style="--d:.24s">
+        <span class="interest__label">I'm interested in</span>
+        <div class="chips" role="group" aria-label="Choose your area of interest"></div>
+      </div>
+
+      <div class="hero__ctas" data-reveal style="--d:.32s">
+        <a href="#apply" class="btn btn--yellow magnetic" data-focus-form>Apply Now <svg class="icon"><use href="#i-arrow"/></svg></a>
+        <a href="#programs" class="btn btn--ghost">Explore Programmes</a>
+      </div>
+
+      <div class="hero__proof" data-reveal style="--d:.4s">
+        <div><b>₹42 LPA</b><span>Highest package</span></div>
+        <div><b>275+</b><span>Top recruiters</span></div>
+        <div><b>15,000+</b><span>Alumni worldwide</span></div>
+      </div>
+    </div>
+
+    <div class="hero__formwrap" id="apply" data-reveal style="--d:.2s">
+      <div class="fbadge fbadge--1" aria-hidden="true"><div class="fbadge__inner"><span class="fbadge__ico"><svg class="icon"><use href="#i-award"/></svg></span><span><b>NAAC A+</b><small>Accredited in 1st cycle</small></span></div></div>
+      <div class="fbadge fbadge--2" aria-hidden="true"><div class="fbadge__inner"><span class="fbadge__ico"><svg class="icon"><use href="#i-trend"/></svg></span><span><b>₹42 LPA</b><small>Highest package</small></span></div></div>
+      <div class="fbadge fbadge--3" aria-hidden="true"><div class="fbadge__inner"><span class="fbadge__ico"><svg class="icon"><use href="#i-globe"/></svg></span><span><b>601–800</b><small>THE Impact Rankings 2026</small></span></div></div>
+
+      <div class="lead-shell">
+        <div class="lead-card">
+          <div class="lead-card__head">
+            <div>
+              <h2 class="lead-card__title">Apply for <em>2027</em></h2>
+              <p class="lead-card__sub">Get free counselling, fee details and scholarship guidance.</p>
+            </div>
+            <div class="seal" aria-hidden="true">
+              <svg viewBox="0 0 100 100"><defs><path id="sealPath" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><text><textPath href="#sealPath" textLength="236" lengthAdjust="spacing">FREE COUNSELLING • ADMISSIONS 2027 • </textPath></text></svg>
+              <span class="seal__core"><svg class="icon"><use href="#i-sparkle"/></svg></span>
+            </div>
+          </div>
+          <div class="js-lead-mount" data-source="hero"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticker" aria-label="Rankings and accreditations"><div class="ticker__track"></div></div>
+</section>
+
+<!-- =====================================================================
+     SECTION 2: WHY SGT (stats + rankings)
+     ===================================================================== -->
+<section class="sec" id="why">
+  <div class="container">
+    <div class="sec-head">
+      <div data-reveal>
+        <span class="eyebrow">Why SGT University</span>
+        <h2 class="h2">A young university with a <em>proven</em> record.</h2>
+      </div>
+      <p class="lead" data-reveal style="--d:.1s">Established in 2013 and accredited NAAC A+ in its very first cycle, SGT is among India's youngest A+ universities. Its "Learning by Doing" approach puts you in simulation centres, labs and incubators, not just lecture halls.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat" data-reveal><span class="stat__icon"><svg class="icon"><use href="#i-cap"/></svg></span><div class="stat__num" data-count="200" data-suffix="+">200+</div><div class="stat__label">Programmes</div></div>
+      <div class="stat" data-reveal style="--d:.05s"><span class="stat__icon"><svg class="icon"><use href="#i-building"/></svg></span><div class="stat__num" data-count="19">19</div><div class="stat__label">Faculties &amp; schools</div></div>
+      <div class="stat" data-reveal style="--d:.1s"><span class="stat__icon"><svg class="icon"><use href="#i-briefcase"/></svg></span><div class="stat__num" data-count="275" data-suffix="+">275+</div><div class="stat__label">Recruiters</div></div>
+      <div class="stat" data-reveal style="--d:.15s"><span class="stat__icon"><svg class="icon"><use href="#i-rocket"/></svg></span><div class="stat__num" data-count="100" data-suffix="+">100+</div><div class="stat__label">Startups incubated</div></div>
+      <div class="stat" data-reveal><span class="stat__icon"><svg class="icon"><use href="#i-bulb"/></svg></span><div class="stat__num" data-count="600" data-suffix="+">600+</div><div class="stat__label">Patents</div></div>
+      <div class="stat" data-reveal style="--d:.05s"><span class="stat__icon"><svg class="icon"><use href="#i-book"/></svg></span><div class="stat__num" data-count="10000" data-suffix="+">10,000+</div><div class="stat__label">Research publications</div></div>
+      <div class="stat" data-reveal style="--d:.1s"><span class="stat__icon"><svg class="icon"><use href="#i-users"/></svg></span><div class="stat__num" data-count="15000" data-suffix="+">15,000+</div><div class="stat__label">Alumni worldwide</div></div>
+      <div class="stat" data-reveal style="--d:.15s"><span class="stat__icon"><svg class="icon"><use href="#i-globe"/></svg></span><div class="stat__num" data-count="30" data-suffix="+">30+</div><div class="stat__label">International collaborations</div></div>
+    </div>
+
+    <div class="ranks-head" data-reveal>
+      <h3>Rankings &amp; accreditations</h3>
+      <p>Recognised nationally and internationally for quality, impact and outcomes.</p>
+    </div>
+    <div class="ranks">
+      <div class="rank rank--feature" data-reveal><div class="rank__value">A+</div><div><div class="rank__name">NAAC Accreditation</div><div class="rank__meta">Achieved in the first cycle</div></div></div>
+      <div class="rank" data-reveal style="--d:.05s"><div class="rank__value"><small>#</small>35</div><div><div class="rank__name">IIRF Ranking</div><div class="rank__meta">National</div></div></div>
+      <div class="rank" data-reveal style="--d:.1s"><div class="rank__value"><small>#</small>425</div><div><div class="rank__name">QS Rankings: Southern Asia</div><div class="rank__meta">Southern Asia</div></div></div>
+      <div class="rank" data-reveal style="--d:.15s"><div class="rank__value">601–800</div><div><div class="rank__name">THE Impact Rankings 2026</div><div class="rank__meta">World</div></div></div>
+      <div class="rank" data-reveal><div class="rank__value">601–800</div><div><div class="rank__name">THE Asia University Rankings</div><div class="rank__meta">Asia</div></div></div>
+      <div class="rank" data-reveal style="--d:.05s"><div class="rank__value"><small>#</small>37</div><div><div class="rank__name">India Today: Top Dental Colleges 2026</div><div class="rank__meta">National</div></div></div>
+      <div class="rank" data-reveal style="--d:.1s"><div class="rank__value"><small>#</small>11</div><div><div class="rank__name">India Today: Emerging B.Sc. Colleges</div><div class="rank__meta">National</div></div></div>
+      <div class="rank" data-reveal style="--d:.15s"><div class="rank__value">A<small style="margin-left:6px">Grade</small></div><div><div class="rank__name">QCI Grade: Pharmacy</div><div class="rank__meta">Haryana's only QCI 'A' Grade pharmacy institution</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 3: PROGRAMMES EXPLORER
+     ===================================================================== -->
+<section class="sec programs" id="programs">
+  <div class="container">
+    <div class="sec-head">
+      <div data-reveal>
+        <span class="eyebrow">Programmes</span>
+        <h2 class="h2">200+ programmes.<br><em>Find yours.</em></h2>
+      </div>
+      <p class="lead" data-reveal style="--d:.1s">Diploma, UG, PG and Ph.D programmes across 19 faculties, from MBBS and B.Tech to BBA, BA LL.B and B.Design. Tap any faculty to get fees and eligibility.</p>
+    </div>
+
+    <div class="pcontrols" data-reveal>
+      <div class="tabs" role="tablist" aria-label="Filter by stream"><span class="tabs__ind" aria-hidden="true"></span></div>
+      <label class="search"><span class="sr-only">Search programmes</span><svg class="icon"><use href="#i-search"/></svg><input type="search" placeholder="Search MBBS, B.Tech, MBA…" autocomplete="off"></label>
+    </div>
+
+    <div class="pempty" hidden><b>No exact match, but we can help.</b>Our counsellors can guide you to the right programme. <button class="link-btn" type="button" data-apply="programmes-empty">Talk to a counsellor</button></div>
+    <div class="pgrid" data-reveal></div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 4: LEARNING BY DOING (bento)
+     ===================================================================== -->
+<section class="sec dark" id="experience">
+  <div class="container">
+    <div class="sec-head">
+      <div data-reveal>
+        <span class="eyebrow eyebrow--light">Learning by Doing</span>
+        <h2 class="h2 h2--light">Don't just study it. <em>Do it.</em></h2>
+      </div>
+      <p class="lead lead--light" data-reveal style="--d:.1s">Simulation centres, robotics labs, incubators and industry-partnered labs turn classroom concepts into real-world skills.</p>
+    </div>
+
+    <div class="bento">
+      <article class="tile tile--a" data-reveal>
+        <div>
+          <span class="tile__icon"><svg class="icon icon--lg"><use href="#i-activity"/></svg></span>
+          <p class="tile__kicker" style="margin-top:26px">Healthcare simulation</p>
+          <h3>National Reference Simulation Centre</h3>
+          <p>Practise clinical procedures on advanced simulators in a safe, realistic setting before you work with real patients.</p>
+        </div>
+        <svg class="ecg" viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true">
+          <path class="base" d="M0 50 H110 L125 50 L138 28 L150 72 L162 12 L176 80 L190 50 H300 L315 50 L328 30 L340 70 L352 16 L366 78 L380 50 H600"/>
+          <path class="pulse" pathLength="1" d="M0 50 H110 L125 50 L138 28 L150 72 L162 12 L176 80 L190 50 H300 L315 50 L328 30 L340 70 L352 16 L366 78 L380 50 H600"/>
+        </svg>
+      </article>
+      <article class="tile tile--b" data-reveal style="--d:.06s">
+        <span class="tile__icon"><svg class="icon icon--lg"><use href="#i-cpu"/></svg></span>
+        <div>
+          <p class="tile__kicker">With IIT Delhi</p>
+          <h3>Medical Cobotics Centre</h3>
+          <p>Hands-on exposure to surgical robotics, AI and healthcare technology.</p>
+        </div>
+      </article>
+      <article class="tile tile--c" data-reveal style="--d:.12s">
+        <div class="tile__big">100+<small>startups incubated</small></div>
+        <div>
+          <h3>Atal Community Innovation Centre</h3>
+          <p>Government-supported incubation for student founders.</p>
+        </div>
+      </article>
+      <article class="tile tile--d" data-reveal style="--d:.18s">
+        <div class="tile__big">Top 2%<small>scientists list</small></div>
+        <div>
+          <h3>Stanford-listed faculty</h3>
+          <p>Learn from faculty named in Stanford's list of the world's top 2% scientists.</p>
+        </div>
+      </article>
+      <article class="tile tile--e" data-reveal>
+        <img src="https://sgtuniversity.ac.in/assets/images/homepage/stats/labs.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">
+        <span class="tile__icon"><svg class="icon icon--lg"><use href="#i-flask"/></svg></span>
+        <div>
+          <h3>Industry-partnered labs</h3>
+          <p>Train on real industry platforms in labs built with leading partners.</p>
+          <div class="partners" style="margin-top:16px"><span>Apple</span><span>IBM</span><span>SAP</span><span>Oracle</span><span>SMC India</span><span>UNESCO Bioethics</span></div>
+        </div>
+      </article>
+      <article class="tile tile--f" data-reveal style="--d:.06s">
+        <div class="split-nums">
+          <div class="tile__big">₹13 Cr+<small>extramural grants</small></div>
+        </div>
+        <div>
+          <h3>Funded research</h3>
+          <p>Plus ₹2 Cr+ in seed funding for new ideas.</p>
+        </div>
+      </article>
+      <article class="tile tile--g" data-reveal style="--d:.12s">
+        <span class="tile__icon"><svg class="icon icon--lg"><use href="#i-users"/></svg></span>
+        <div>
+          <h3>Life at SGT</h3>
+          <p>Synergy techno-fest, YUGAM youth festival, and separate hostels for boys and girls with Wi-Fi and 24/7 security.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 5: PLACEMENTS + GLOBAL EXPOSURE
+     ===================================================================== -->
+<section class="sec" id="placements">
+  <div class="container">
+    <div class="place">
+      <div data-reveal>
+        <span class="eyebrow">Placements</span>
+        <h2 class="h2">Careers that start <em>on campus.</em></h2>
+        <p class="lead">SGT's Corporate Resource Centre offers 100% placement support, connecting students with 275+ recruiters across technology, healthcare, consulting, infrastructure and hospitality.</p>
+        <div class="hero__ctas" style="margin-top:30px">
+          <button class="btn btn--navy" type="button" data-apply="placements">Get placement details <svg class="icon"><use href="#i-arrow"/></svg></button>
+        </div>
+      </div>
+      <div class="pmetrics" data-reveal style="--d:.1s">
+        <div class="pm pm--big">
+          <div>
+            <div class="pm__label">Highest package</div>
+            <div class="pm__value" data-count="42" data-prefix="₹" data-suffix=" LPA">₹42 LPA</div>
+            <div class="pm__note">Offered to an SGT student</div>
+          </div>
+          <div class="bars" aria-hidden="true"><i style="--h:22%;--n:0"></i><i style="--h:34%;--n:1"></i><i style="--h:30%;--n:2"></i><i style="--h:48%;--n:3"></i><i style="--h:58%;--n:4"></i><i style="--h:74%;--n:5"></i><i style="--h:100%;--n:6"></i></div>
+        </div>
+        <div class="pm">
+          <div class="pm__label">Recruiters</div>
+          <div class="pm__value" data-count="275" data-suffix="+">275+</div>
+          <div class="pm__note">Top companies on campus</div>
+        </div>
+        <div class="pm">
+          <div class="pm__label">Placement support</div>
+          <div class="ring">
+            <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="ringGrad" x1="0" x2="1"><stop offset="0" stop-color="#184D99"/><stop offset="1" stop-color="#3383FA"/></linearGradient></defs><circle class="track" cx="50" cy="50" r="42"/><circle class="val" cx="50" cy="50" r="42"/></svg>
+            <b>100%</b>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="marquee" aria-label="Our recruiters">
+      <div class="marquee__row" data-row="1"></div>
+      <div class="marquee__row marquee__row--rev" data-row="2"></div>
+    </div>
+    <p class="marquee-cap">Among the companies that recruit SGT students</p>
+
+    <div class="global" data-reveal>
+      <div>
+        <span class="eyebrow eyebrow--light">Global exposure</span>
+        <h3>30+ international collaborations. <em>15,000+ alumni worldwide.</em></h3>
+        <p>Student exchange programmes and joint research with partner universities around the world, and an alumni network across the US, UK, Canada, Dubai, Kuwait and beyond.</p>
+        <div class="uni-chips"><span>Griffith University</span><span>Ajman University</span><span>Budapest Metropolitan University</span><span>Hebrew University of Jerusalem</span><span>AIMST University</span><span>Holy Angel University</span><span>Dhurakij Pundit University</span></div>
+        <div class="alum">
+          <span class="icon-circle" style="background:var(--yellow);color:#151515"><svg class="icon"><use href="#i-star"/></svg></span>
+          <span><b>Star alumna: Prachi Saini</b><small>Clinical Psychologist, AIIMS New Delhi</small></span>
+        </div>
+      </div>
+      <div class="orbit" aria-hidden="true">
+        <div class="orbit__ring orbit__ring--1">
+          <span class="orbit__item" style="--a:-90deg"><span class="orbit__chip">USA</span></span>
+          <span class="orbit__item" style="--a:-18deg"><span class="orbit__chip">UK</span></span>
+          <span class="orbit__item" style="--a:54deg"><span class="orbit__chip">Canada</span></span>
+          <span class="orbit__item" style="--a:126deg"><span class="orbit__chip">Dubai</span></span>
+          <span class="orbit__item" style="--a:198deg"><span class="orbit__chip">Kuwait</span></span>
+        </div>
+        <div class="orbit__ring orbit__ring--2">
+          <span class="orbit__item" style="--a:30deg"><span class="orbit__dot"></span></span>
+          <span class="orbit__item" style="--a:150deg"><span class="orbit__dot"></span></span>
+          <span class="orbit__item" style="--a:270deg"><span class="orbit__dot"></span></span>
+        </div>
+        <div class="orbit__core"><span><b>SGT</b><small>Gurugram</small></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 6: ADMISSIONS (process + scholarships + FAQ + final CTA)
+     ===================================================================== -->
+<section class="sec admissions" id="admissions">
+  <div class="container">
+    <div class="sec-head" style="grid-template-columns:1fr;text-align:center;justify-items:center">
+      <div data-reveal>
+        <span class="eyebrow">Admissions 2027</span>
+        <h2 class="h2">Four simple steps to <em>your seat.</em></h2>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="steps__line" aria-hidden="true"><span></span></div>
+      <div class="step" style="--s:0"><div class="step__num">1</div><div><h3>Enquire</h3><p>Share your details and get a free call from an admission counsellor.</p></div></div>
+      <div class="step" style="--s:1"><div class="step__num">2</div><div><h3>Apply</h3><p>Fill in the application form online or on campus.</p></div></div>
+      <div class="step" style="--s:2"><div class="step__num">3</div><div><h3>Qualify</h3><p>NEET-UG for MBBS/BDS. JEE Main, CAT/MAT or SGT's own test and interview for other programmes, as applicable.</p></div></div>
+      <div class="step" style="--s:3"><div class="step__num">4</div><div><h3>Reserve</h3><p>Confirm your seat, submit documents and get ready for campus life.</p></div></div>
+    </div>
+
+    <div class="faq-wrap" id="faqs">
+      <div class="faq-side" data-reveal>
+        <span class="eyebrow">FAQs</span>
+        <h2 class="h2">Questions? <em>Answered.</em></h2>
+        <p class="lead">Can't find what you're looking for? Our admission team is one call away.</p>
+        <div class="side-cards">
+          <div class="scard scard--yellow">
+            <span class="scard__ico"><svg class="icon"><use href="#i-gift"/></svg></span>
+            <div>
+              <h4>Scholarships available</h4>
+              <p>Merit-based scholarships are offered under SGT's annual scholarship policy.</p>
+              <button class="link-btn" type="button" data-apply="scholarship" data-title="Check your scholarship eligibility">Check my eligibility <svg class="icon icon--sm"><use href="#i-arrow"/></svg></button>
+            </div>
+          </div>
+          <div class="scard">
+            <span class="scard__ico"><svg class="icon"><use href="#i-phone"/></svg></span>
+            <div>
+              <h4>Talk to admissions</h4>
+              <div class="contact-list">
+                <a href="tel:18001025661"><svg class="icon icon--sm"><use href="#i-phone"/></svg>1800 102 5661 (Toll-free)</a>
+                <a href="https://wa.me/917303887070" target="_blank" rel="noopener" data-wa><svg class="icon icon--sm"><use href="#i-chat"/></svg>WhatsApp +91 73038 87070</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="faq" data-reveal style="--d:.1s"></div>
+    </div>
+
+    <div class="cta-band" data-reveal>
+      <div class="cta-band__blob cta-band__blob--1" aria-hidden="true"></div>
+      <div class="cta-band__blob cta-band__blob--2" aria-hidden="true"></div>
+      <span class="eyebrow eyebrow--light">Admissions open</span>
+      <h2>Your future starts with <em>one conversation.</em></h2>
+      <p>Talk to an SGT admission counsellor about programmes, eligibility, fees and scholarships, free of cost.</p>
+      <div class="cta-band__btns">
+        <button class="btn btn--yellow magnetic" type="button" data-apply="final-cta">Apply Now <svg class="icon"><use href="#i-arrow"/></svg></button>
+        <a class="btn btn--ghost" href="tel:18001025661"><svg class="icon"><use href="#i-phone"/></svg>Call 1800 102 5661</a>
+        <a class="btn btn--ghost" href="https://wa.me/917303887070" target="_blank" rel="noopener" data-wa><svg class="icon"><use href="#i-chat"/></svg>WhatsApp us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <span class="footer__logo"><img src="https://admission-open.sgtuniversity.ac.in/assets/images/logo/sgt-logo.svg" alt="SGT University" width="130" height="36" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'SGT University',style:'font-family:Spectral,serif;color:#184D99;font-size:20px'}))"></span>
+        <address><svg class="icon icon--sm" style="display:inline;vertical-align:-3px;margin-right:6px;color:var(--yellow)"><use href="#i-pin"/></svg>SGT University, Gurgaon-Badli Road, Chandu, Budhera, Gurugram, Haryana 122505</address>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#programs">Programmes</a></li>
+          <li><a href="#experience">Learning by Doing</a></li>
+          <li><a href="#placements">Placements</a></li>
+          <li><a href="#admissions">Admission process</a></li>
+          <li><a href="https://sgtuniversity.ac.in/" target="_blank" rel="noopener">Main website</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="tel:18001025661">1800 102 5661 (Toll-free)</a></li>
+          <li><a href="https://wa.me/917303887070" target="_blank" rel="noopener" data-wa>WhatsApp: +91 73038 87070</a></li>
+          <li><button class="link-btn" style="margin:0;color:var(--yellow)" type="button" data-apply="footer">Enquire now: free counselling</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© <span class="js-year">2026</span> SGT University. All rights reserved.</span>
+      <span><!-- TODO: point to the live policy URLs --><a href="#">Privacy Policy</a> · <a href="#">Terms of Use</a> · <a href="#">Disclaimer</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ LEAD MODAL ============ -->
+<div class="modal" id="leadModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__panel">
+    <button class="modal__close" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    <aside class="modal__aside">
+      <span class="eyebrow eyebrow--light">Admissions 2027</span>
+      <h3>Talk to a counsellor. <em>It's free.</em></h3>
+      <ul>
+        <li><svg class="icon"><use href="#i-check"/></svg>1:1 career counselling</li>
+        <li><svg class="icon"><use href="#i-check"/></svg>Programme fees &amp; eligibility</li>
+        <li><svg class="icon"><use href="#i-check"/></svg>Scholarship guidance</li>
+        <li><svg class="icon"><use href="#i-check"/></svg>Hostel &amp; campus information</li>
+      </ul>
+      <span class="naac"><svg class="icon icon--sm"><use href="#i-shield"/></svg>NAAC <b>A+</b> ACCREDITED</span>
+    </aside>
+    <div class="modal__body">
+      <span class="eyebrow">Free counselling</span>
+      <h3 class="modal__title" id="modalTitle">Get fees, eligibility &amp; scholarship details</h3>
+      <p class="modal__sub">Share a few details and our counsellor will call you back.</p>
+      <div class="js-lead-mount" data-source="modal"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MOBILE CTA BAR + WHATSAPP + TOAST ============ -->
+<div class="mbar" aria-label="Quick actions">
+  <a class="mbar__call" href="tel:18001025661"><svg class="icon icon--sm"><use href="#i-phone"/></svg>Call</a>
+  <a class="mbar__wa" href="https://wa.me/917303887070" target="_blank" rel="noopener" data-wa><svg class="icon icon--sm"><use href="#i-chat"/></svg>Chat</a>
+  <button class="mbar__apply" type="button" data-apply="mobile-bar">Apply Now <svg class="icon icon--sm"><use href="#i-arrow"/></svg></button>
+</div>
+<a class="wa-float" href="https://wa.me/917303887070" target="_blank" rel="noopener" data-wa aria-label="Chat with admissions on WhatsApp"><svg class="icon icon--lg"><use href="#i-chat"/></svg><span>Chat with admissions</span></a>
+<div class="toast" role="status" aria-live="polite"><svg class="icon"><use href="#i-check"/></svg><span class="toast__msg"></span></div>
+
+<!-- ============ LEAD FORM COMPONENT (cloned into hero + modal) ============ -->
+<template id="leadFormTpl">
+  <form class="lead-form" data-step="1" novalidate>
+    <div class="lead-form__main">
+      <div class="lead-form__meta"><span>Step <b class="js-step">1</b> of 2</span><span class="lead-form__time"><svg class="icon icon--sm"><use href="#i-clock"/></svg>Takes 30 sec</span></div>
+      <div class="lead-form__progress" aria-hidden="true"><span></span></div>
+      <div class="lead-form__viewport">
+        <fieldset class="lead-form__step is-active" data-step="1">
+          <legend class="sr-only">Your contact details</legend>
+          <label class="field">
+            <input class="field__input" type="text" name="name" placeholder=" " autocomplete="name" maxlength="60" data-validate>
+            <span class="field__label">Full name</span>
+            <span class="field__error" role="alert"></span>
+          </label>
+          <label class="field field--phone">
+            <span class="field__prefix">+91</span>
+            <input class="field__input" type="tel" name="phone" placeholder=" " inputmode="numeric" autocomplete="tel-national" maxlength="10" data-validate>
+            <span class="field__label">Mobile number</span>
+            <span class="field__error" role="alert"></span>
+          </label>
+          <label class="field">
+            <input class="field__input" type="email" name="email" placeholder=" " autocomplete="email" maxlength="80" data-validate>
+            <span class="field__label">Email address</span>
+            <span class="field__error" role="alert"></span>
+          </label>
+          <button type="submit" class="btn btn--navy btn--block">Continue <svg class="icon"><use href="#i-arrow"/></svg></button>
+        </fieldset>
+
+        <fieldset class="lead-form__step" data-step="2">
+          <legend class="sr-only">Programme preference</legend>
+          <div class="seg" role="radiogroup" aria-label="Programme level">
+            <label class="seg__opt"><input type="radio" name="level" value="UG" checked><span>UG</span></label>
+            <label class="seg__opt"><input type="radio" name="level" value="PG"><span>PG</span></label>
+            <label class="seg__opt"><input type="radio" name="level" value="Diploma"><span>Diploma</span></label>
+            <label class="seg__opt"><input type="radio" name="level" value="PhD"><span>Ph.D</span></label>
+          </div>
+          <label class="field field--select">
+            <select class="field__input" name="faculty" data-validate></select>
+            <span class="field__label">Faculty / school</span>
+            <span class="field__error" role="alert"></span>
+          </label>
+          <div class="row-2">
+            <label class="field field--select">
+              <select class="field__input" name="state" data-validate></select>
+              <span class="field__label">State</span>
+              <span class="field__error" role="alert"></span>
+            </label>
+            <label class="field">
+              <input class="field__input" type="text" name="city" placeholder=" " autocomplete="address-level2" maxlength="50" data-validate>
+              <span class="field__label">City</span>
+              <span class="field__error" role="alert"></span>
+            </label>
+          </div>
+          <label class="consent">
+            <input type="checkbox" name="consent" data-validate>
+            <span>I authorise SGT University to contact me by call, SMS, WhatsApp and email, even if my number is on DND/NDNC, and agree to the <a href="#" target="_blank">Privacy Policy</a>.</span>
+          </label>
+          <div class="lead-form__actions">
+            <button type="button" class="btn-back" data-back aria-label="Back to step 1"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+            <button type="submit" class="btn btn--yellow btn--block">Get Free Counselling <svg class="icon"><use href="#i-arrow"/></svg></button>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- attribution (filled by JS) -->
+      <input type="hidden" name="stream">
+      <input type="hidden" name="lead_source">
+      <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign">
+      <input type="hidden" name="utm_term"><input type="hidden" name="utm_content"><input type="hidden" name="gclid"><input type="hidden" name="fbclid">
+
+      <p class="lead-form__secure"><svg class="icon icon--sm"><use href="#i-lock"/></svg>Your details are safe with us.</p>
+    </div>
+
+    <div class="lead-form__success" aria-live="polite">
+      <svg class="success-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+      <h3>Thank you, <span class="js-success-name"></span>!</h3>
+      <p>Your enquiry is in. An SGT admission counsellor will call you on <b class="js-success-phone"></b> shortly.</p>
+      <div class="success-actions">
+        <a class="btn btn--wa btn--block" href="https://wa.me/917303887070" target="_blank" rel="noopener" data-wa><svg class="icon"><use href="#i-chat"/></svg>Chat on WhatsApp now</a>
+        <a class="btn btn--outline btn--block" href="tel:18001025661"><svg class="icon"><use href="#i-phone"/></svg>Call 1800 102 5661</a>
+      </div>
+      <button type="button" class="link-btn" data-reset>Submit another enquiry</button>
+    </div>
+  </form>
+</template>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   DATA (becomes /data/*.ts in Next.js)
+   ===================================================================== */
+const CONTACT = { tel: '18001025661', telDisplay: '1800 102 5661', whatsapp: '917303887070' };
+const WA_TEXT = encodeURIComponent("Hi, I'd like to know more about admissions at SGT University.");
+const IMG = 'https://sgtuniversity.ac.in/assets/images/homepage/faculty/';
+
+const STREAMS = [
+  { id: 'all',         label: 'All' },
+  { id: 'medical',     label: 'Medical & Health',   chip: 'Medical & Health',  role: 'Doctor',     primary: 'medicine' },
+  { id: 'engineering', label: 'Engineering & Tech', chip: 'Engineering & Tech', role: 'Engineer',  primary: 'engineering' },
+  { id: 'management',  label: 'Management', chip: 'Management', role: 'Leader',     primary: 'management' },
+  { id: 'law',         label: 'Law',                chip: 'Law',               role: 'Lawyer',     primary: 'law' },
+  { id: 'design',      label: 'Design & Media',     chip: 'Design & Media',    role: 'Designer',   primary: 'design' },
+  { id: 'sciences',    label: 'Sciences & Education', chip: 'Sciences & Research', role: 'Researcher', primary: '' }
+];
+
+const FACULTIES = [
+  { id: 'medicine',    stream: 'medical',     name: 'Medicine & Health Sciences', img: 'MedicineHealthSciences.webp', programs: ['MBBS', 'MD / MS'], keys: 'doctor neet medical' },
+  { id: 'dental',      stream: 'medical',     name: 'Dental Sciences', img: 'DentalScience.webp', programs: ['BDS', 'MDS'], keys: 'dentist neet' },
+  { id: 'ayurveda',    stream: 'medical',     name: 'Indian Medical System (Ayurveda)', img: 'Ayurveda.webp', programs: ['BAMS'], keys: 'ayurveda neet' },
+  { id: 'nursing',     stream: 'medical',     name: 'Nursing', img: 'Nursing.webp', programs: ['B.Sc Nursing'], keys: 'nurse bsc' },
+  { id: 'physio',      stream: 'medical',     name: 'Physiotherapy', img: 'Physiotherapy.webp', programs: ['BPT'], keys: 'physio' },
+  { id: 'pharmacy',    stream: 'medical',     name: 'Pharmacy', img: 'Pharmacy.webp', programs: ['B.Pharm'], keys: 'pharma', badge: "QCI 'A' Grade" },
+  { id: 'allied',      stream: 'medical',     name: 'Allied Health Sciences', img: 'alliedHealthSciences.webp', programs: ['Multiple programmes'], keys: 'paramedical lab technology' },
+  { id: 'naturopathy', stream: 'medical',     name: 'Naturopathy & Yogic Sciences', img: 'NaturopathyYogicSciences.webp', programs: ['Multiple programmes'], keys: 'yoga' },
+  { id: 'engineering', stream: 'engineering', name: 'Engineering & Technology', img: 'EngineeringTechnology.webp', programs: ['B.Tech', 'BCA'], keys: 'computer cse ai jee' },
+  { id: 'management',  stream: 'management',  name: 'Commerce & Management', img: 'commerceManagement.webp', programs: ['BBA', 'MBA'], keys: 'business commerce cat mat' },
+  { id: 'hotel',       stream: 'management',  name: 'Hotel & Tourism Management', img: 'HotelTourism.webp', programs: ['BHM'], keys: 'hospitality hotel' },
+  { id: 'law',         stream: 'law',         name: 'Law', img: 'law-main-v1.jpg', programs: ['BA LL.B', 'LL.B', 'LL.M'], keys: 'llb lawyer legal' },
+  { id: 'design',      stream: 'design',      name: 'Design', img: 'FashionDesign.webp', programs: ['B.Design'], keys: 'fashion bdes' },
+  { id: 'media',       stream: 'design',      name: 'Emerging Media, Communication & Film Studies', img: 'MassMedia.webp', programs: ['BJMC'], keys: 'journalism mass media film' },
+  { id: 'agri',        stream: 'sciences',    name: 'Agricultural Sciences', img: 'agricultural.webp', programs: ['B.Sc Agriculture'], keys: 'agriculture bsc' },
+  { id: 'forensic',    stream: 'sciences',    name: 'Forensic & Basic Sciences', img: 'science.webp', programs: ['Multiple programmes'], keys: 'forensic bsc science' },
+  { id: 'behavioural', stream: 'sciences',    name: 'Behavioural Sciences', img: 'BehaviouralSciences.webp', programs: ['Multiple programmes'], keys: 'psychology' },
+  { id: 'hsla',        stream: 'sciences',    name: 'Humanities, Social Sciences & Liberal Arts', img: 'hsla.jpg', programs: ['Multiple programmes'], keys: 'ba arts' },
+  { id: 'education',   stream: 'sciences',    name: 'Education', img: 'Education.webp', programs: ['B.Ed'], keys: 'teacher bed' }
+];
+
+const ROLES = ['Doctor', 'Engineer', 'Lawyer', 'Designer', 'Leader', 'Researcher', 'Innovator'];
+
+const TICKER = [
+  ['NAAC A+', 'Accredited in the first cycle'],
+  ['THE Impact Rankings 2026', '601–800 World'],
+  ['QS Southern Asia', '#425'],
+  ['IIRF', '#35 National'],
+  ['India Today Top Dental Colleges 2026', '#37 National'],
+  ['India Today Emerging B.Sc. Colleges', '#11 National'],
+  ["QCI 'A' Grade", 'Pharmacy'],
+  ['₹42 LPA', 'Highest package'],
+  ['275+', 'Recruiters']
+];
+
+const RECRUITERS = ['Accenture', 'Amazon', 'Deloitte', 'Google', 'Infosys', 'IBM', 'TCS', 'Wipro', 'Tech Mahindra', 'EY',
+  'DHL', 'vivo', 'Lenskart', 'Aditya Birla Group', 'DLF', 'UltraTech Cement', 'Medanta', 'Fortis', 'Max Healthcare', 'Radisson Blu'];
+
+const FAQS = [
+  ['Is SGT University NAAC accredited?', 'Yes. SGT University is accredited by NAAC with an A+ grade, achieved in its first cycle.'],
+  ['Where is SGT University located?', 'The campus is on Gurgaon-Badli Road, Chandu, Budhera, Gurugram, Haryana 122505, in Delhi NCR.'],
+  ['Which courses does SGT University offer?', '200+ programmes across 19 faculties, including MBBS, BDS, BAMS, B.Sc Nursing, BPT, B.Pharm, B.Tech, BCA, BBA, MBA, BA LL.B, BJMC, B.Sc Agriculture and B.Ed, along with PG and Ph.D programmes.'],
+  ['How do I get admission to MBBS or BDS?', 'Admission is through NEET-UG followed by state or national counselling. You need to have completed 10+2 with Physics, Chemistry and Biology.'],
+  ['What is the admission process for other programmes?', 'Enquire and get counselling, fill in the application online or offline, appear for the applicable entrance (JEE Main for B.Tech, CAT/MAT for MBA, or SGT\'s university test) and personal interview, then reserve your seat and submit your documents.'],
+  ['Are scholarships available?', 'Yes. Scholarships are offered under the university\'s annual scholarship policy. Speak to a counsellor to find out what you are eligible for.'],
+  ['What about placements?', 'SGT offers 100% placement support through its Corporate Resource Centre, with 275+ recruiters and a highest package of ₹42 LPA.'],
+  ['Does SGT University have hostels?', 'Yes. There are separate hostels for boys and girls, with Wi-Fi and 24/7 security.']
+];
+
+const STATES_POPULAR = ['Haryana', 'Delhi', 'Uttar Pradesh', 'Rajasthan', 'Punjab'];
+const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh',
+  'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand',
+  'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha',
+  'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Outside India'];
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+window.dataLayer = window.dataLayer || [];
+const track = (event, data = {}) => window.dataLayer.push({ event, ...data });
+
+const toastEl = $('.toast');
+let toastTimer;
+function toast(msg) {
+  $('.toast__msg', toastEl).textContent = msg;
+  toastEl.classList.add('is-show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 3200);
+}
+
+// UTM / click-id attribution (persists for the session)
+const UTM = (() => {
+  const p = new URLSearchParams(location.search);
+  const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
+  let saved = {};
+  try { saved = JSON.parse(sessionStorage.getItem('sgt_utm') || '{}'); } catch (e) {}
+  const out = {};
+  keys.forEach(k => { out[k] = p.get(k) || saved[k] || ''; });
+  try { sessionStorage.setItem('sgt_utm', JSON.stringify(out)); } catch (e) {}
+  return out;
+})();
+
+// WhatsApp links get a friendly pre-filled message (no personal data)
+$$('[data-wa]').forEach(a => { a.href = `https://wa.me/${CONTACT.whatsapp}?text=${WA_TEXT}`; });
+
+// Logo fallback
+$$('.brand img').forEach(img => {
+  const fail = () => img.closest('.brand').classList.add('no-logo');
+  if (img.complete && !img.naturalWidth) fail(); else img.addEventListener('error', fail);
+});
+$('.js-year').textContent = new Date().getFullYear();
+
+/* =====================================================================
+   LEAD SUBMISSION (replace with your CRM integration)
+   ===================================================================== */
+/**
+ * Next.js: POST to /api/lead (route handler) and forward server-side to
+ * NoPaperForms (the CRM behind the current LP widget) with your secret keys.
+ * Keep OTP verification there if you need it for lead quality.
+ */
+async function submitLead(payload) {
+  console.info('[SGT] lead payload', payload);
+  await new Promise(r => setTimeout(r, 900)); // simulate network
+  return { ok: true };
+}
+/** Optional: capture step-1 details so drop-offs can still be called back. */
+function capturePartialLead(payload) {
+  track('sgt_lead_step1', { lead_source: payload.lead_source });
+  // fetch('/api/lead/partial', { method:'POST', body: JSON.stringify(payload) });
+}
+
+/* =====================================================================
+   LEAD FORM COMPONENT
+   ===================================================================== */
+const RULES = {
+  name:    v => /^[\p{L}][\p{L} .'-]{1,59}$/u.test(v.trim()) || 'Please enter your full name',
+  phone:   v => /^[6-9]\d{9}$/.test(v) || 'Enter a valid 10-digit mobile number',
+  email:   v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || 'Enter a valid email address',
+  faculty: v => !!v || 'Please choose a faculty',
+  state:   v => !!v || 'Please select your state',
+  city:    v => v.trim().length >= 2 || 'Please enter your city',
+  consent: (v, el) => el.checked || 'Please accept to continue'
+};
+
+function validateField(el) {
+  const rule = RULES[el.name];
+  if (!rule) return true;
+  const res = rule(el.value, el);
+  const ok = res === true;
+  const wrap = el.closest('.field, .consent');
+  wrap.classList.toggle('is-invalid', !ok);
+  const err = $('.field__error', wrap);
+  if (err) err.textContent = ok ? '' : res;
+  el.setAttribute('aria-invalid', String(!ok));
+  return ok;
+}
+
+const facultyOptions = () =>
+  '<option value="" disabled selected>Choose faculty / school</option>' +
+  STREAMS.filter(s => s.id !== 'all').map(s =>
+    `<optgroup label="${esc(s.label)}">${FACULTIES.filter(f => f.stream === s.id).map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('')}</optgroup>`
+  ).join('') + '<option value="not-sure">Not sure yet, help me choose</option>';
+
+const stateOptions = () =>
+  '<option value="" disabled selected>Select state</option>' +
+  `<optgroup label="Popular">${STATES_POPULAR.map(s => `<option>${s}</option>`).join('')}</optgroup>` +
+  `<optgroup label="All states &amp; UTs">${STATES.map(s => `<option>${esc(s)}</option>`).join('')}</optgroup>`;
+
+function mountLeadForm(mount) {
+  const form = $('#leadFormTpl').content.firstElementChild.cloneNode(true);
+  form.elements.faculty.innerHTML = facultyOptions();
+  form.elements.state.innerHTML = stateOptions();
+  form.elements.lead_source.value = mount.dataset.source || 'hero';
+  Object.entries(UTM).forEach(([k, v]) => { if (form.elements[k]) form.elements[k].value = v; });
+  $$('[data-wa]', form).forEach(a => { a.href = `https://wa.me/${CONTACT.whatsapp}?text=${WA_TEXT}`; });
+  mount.appendChild(form);
+  form._lead = wireLeadForm(form);
+  return form;
+}
+
+function wireLeadForm(form) {
+  const steps = $$('.lead-form__step', form);
+  const viewport = $('.lead-form__viewport', form);
+  let step = 1;
+
+  const phone = form.elements.phone;
+  phone.addEventListener('input', () => { phone.value = phone.value.replace(/\D/g, '').slice(0, 10); });
+
+  // Live re-validation once a field has shown an error
+  const revalidate = e => {
+    const w = e.target.closest('.field, .consent');
+    if (w && w.classList.contains('is-invalid')) validateField(e.target);
+  };
+  form.addEventListener('input', revalidate);
+  form.addEventListener('change', revalidate);
+
+  function goTo(n, animate = true) {
+    if (n === step) return;
+    const from = steps[step - 1], to = steps[n - 1];
+    if (animate && !reduceMotion) {
+      viewport.style.height = viewport.offsetHeight + 'px';
+      from.classList.remove('is-active'); to.classList.add('is-active');
+      const h = to.offsetHeight + 10;
+      requestAnimationFrame(() => { viewport.style.height = h + 'px'; });
+      clearTimeout(viewport._t);
+      viewport._t = setTimeout(() => { viewport.style.height = ''; }, 500);
+    } else {
+      from.classList.remove('is-active'); to.classList.add('is-active');
+    }
+    step = n;
+    form.dataset.step = n;
+    $('.js-step', form).textContent = n;
+  }
+
+  function validateStep(n) {
+    let firstBad = null;
+    $$('[data-validate]', steps[n - 1]).forEach(el => { if (!validateField(el) && !firstBad) firstBad = el; });
+    if (firstBad) {
+      const w = firstBad.closest('.field, .consent');
+      w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake');
+      firstBad.focus({ preventScroll: false });
+    }
+    return !firstBad;
+  }
+
+  function next() {
+    if (!validateStep(1)) return;
+    capturePartialLead({ name: form.elements.name.value.trim(), phone: phone.value, email: form.elements.email.value.trim(), lead_source: form.elements.lead_source.value });
+    goTo(2);
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (step === 1) { next(); return; }
+    if (!validateStep(2)) return;
+    const btn = $('.lead-form__step[data-step="2"] [type=submit]', form);
+    btn.classList.add('is-loading'); btn.disabled = true;
+    const data = Object.fromEntries(new FormData(form));
+    data.name = data.name.trim(); data.email = data.email.trim(); data.city = data.city.trim();
+    data.faculty_name = (FACULTIES.find(f => f.id === data.faculty) || {}).name || 'Not sure yet';
+    data.consent = true;
+    data.page_url = location.href;
+    data.submitted_at = new Date().toISOString();
+    try {
+      const res = await submitLead(data);
+      if (!res || !res.ok) throw new Error('Lead submit failed');
+      track('sgt_lead_submit', { lead_source: data.lead_source, faculty: data.faculty, level: data.level });
+      $('.js-success-name', form).textContent = data.name.split(/\s+/)[0];
+      $('.js-success-phone', form).textContent = '+91 ' + data.phone.replace(/(\d{5})(\d{5})/, '$1 $2');
+      form.classList.add('is-done');
+    } catch (err) {
+      toast(`Something went wrong. Please try again or call ${CONTACT.telDisplay}.`);
+    } finally {
+      btn.classList.remove('is-loading'); btn.disabled = false;
+    }
+  });
+
+  $('[data-back]', form).addEventListener('click', () => goTo(1));
+  $('[data-reset]', form).addEventListener('click', () => api.reset());
+
+  const api = {
+    reset() {
+      form.reset();
+      form.elements.faculty.selectedIndex = 0; form.elements.state.selectedIndex = 0;
+      $$('.is-invalid', form).forEach(w => w.classList.remove('is-invalid'));
+      form.classList.remove('is-done');
+      goTo(1, false);
+    },
+    setFaculty(id) { if (id) form.elements.faculty.value = id; },
+    setStream(s) {
+      form.elements.stream.value = s.id;
+      if (s.primary) form.elements.faculty.value = s.primary; else form.elements.faculty.selectedIndex = 0;
+    },
+    focusFirst() {
+      const el = $('.lead-form__step.is-active .field__input', form);
+      if (el && finePointer) el.focus({ preventScroll: true });
+    },
+    get isDone() { return form.classList.contains('is-done'); }
+  };
+  return api;
+}
+
+const heroForm = mountLeadForm($('.hero .js-lead-mount'));
+const modalForm = mountLeadForm($('#leadModal .js-lead-mount'));
+
+/* =====================================================================
+   MODAL
+   ===================================================================== */
+const modal = $('#leadModal');
+const modalTitle = $('#modalTitle');
+const DEFAULT_TITLE = modalTitle.textContent;
+let lastFocus = null;
+
+function openLead({ faculty = '', title = '', source = 'cta' } = {}) {
+  if (modalForm._lead.isDone) modalForm._lead.reset();
+  modalTitle.textContent = title || DEFAULT_TITLE;
+  modalForm.elements.lead_source.value = source;
+  modalForm._lead.setFaculty(faculty);
+  lastFocus = document.activeElement;
+  modal.classList.add('is-open');
+  document.documentElement.classList.add('modal-lock');
+  header.classList.remove('is-open');
+  track('sgt_lead_modal_open', { lead_source: source, faculty });
+  setTimeout(() => modalForm._lead.focusFirst(), 350);
+}
+function closeLead() {
+  modal.classList.remove('is-open');
+  document.documentElement.classList.remove('modal-lock');
+  if (lastFocus) lastFocus.focus({ preventScroll: true });
+}
+$$('[data-close]', modal).forEach(b => b.addEventListener('click', closeLead));
+document.addEventListener('keydown', e => {
+  if (!modal.classList.contains('is-open')) return;
+  if (e.key === 'Escape') closeLead();
+  if (e.key === 'Tab') { // simple focus trap
+    const f = $$('button, a[href], input, select', modal).filter(el => el.offsetParent !== null && !el.disabled);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-apply]');
+  if (b) { e.preventDefault(); openLead({ source: b.dataset.apply, title: b.dataset.title }); }
+});
+
+// Hero "Apply Now" focuses the form that's already on screen
+$$('[data-focus-form]').forEach(b => b.addEventListener('click', e => {
+  e.preventDefault();
+  const shell = $('.hero .lead-shell');
+  shell.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+  shell.classList.remove('is-pulse'); void shell.offsetWidth; shell.classList.add('is-pulse');
+  setTimeout(() => heroForm._lead.focusFirst(), 550);
+}));
+
+/* =====================================================================
+   HEADER, PROGRESS, MOBILE BAR, ACTIVE NAV
+   ===================================================================== */
+const header = $('.header');
+const burger = $('.burger');
+const progress = $('.progress');
+const mbar = $('.mbar');
+let ticking = false;
+function onScroll() {
+  const y = scrollY;
+  header.classList.toggle('is-scrolled', y > 20);
+  const max = document.documentElement.scrollHeight - innerHeight;
+  progress.style.setProperty('--p', max > 0 ? (y / max).toFixed(4) : 0);
+  mbar.classList.toggle('is-visible', y > 480);
+  ticking = false;
+}
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+onScroll();
+
+burger.addEventListener('click', () => {
+  const open = header.classList.toggle('is-open');
+  burger.setAttribute('aria-expanded', String(open));
+});
+$$('.mnav a').forEach(a => a.addEventListener('click', () => { header.classList.remove('is-open'); burger.setAttribute('aria-expanded', 'false'); }));
+
+const navLinks = $$('.nav a');
+const navIO = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle('is-current', a.getAttribute('href') === '#' + en.target.id));
+  });
+}, { rootMargin: '-45% 0px -50% 0px' });
+['why', 'programs', 'experience', 'placements', 'admissions', 'faqs'].forEach(id => { const s = document.getElementById(id); if (s) navIO.observe(s); });
+
+/* =====================================================================
+   HERO: rotating headline, interest chips, parallax, constellation canvas
+   ===================================================================== */
+const rotator = (() => {
+  const word = $('.rotator__word');
+  const swoosh = $('.rotator__swoosh path');
+  let i = 0, timer = null, resume = null;
+  function setWord(w) {
+    if (word.textContent === w) return;
+    if (reduceMotion) { word.textContent = w; return; }
+    word.classList.add('is-out');
+    setTimeout(() => {
+      word.textContent = w;
+      word.classList.remove('is-out'); word.classList.add('is-pre');
+      void word.offsetWidth;
+      word.classList.remove('is-pre');
+      swoosh.style.animation = 'none'; void swoosh.getBoundingClientRect(); swoosh.style.animation = '';
+    }, 380);
+  }
+  const start = () => { clearInterval(timer); timer = setInterval(() => { i = (i + 1) % ROLES.length; setWord(ROLES[i]); }, 2600); };
+  start();
+  return {
+    set(w) {
+      clearInterval(timer); clearTimeout(resume);
+      setWord(w); i = Math.max(0, ROLES.indexOf(w));
+      resume = setTimeout(start, 9000);
+    }
+  };
+})();
+
+const chipWrap = $('.chips');
+chipWrap.innerHTML = STREAMS.filter(s => s.id !== 'all')
+  .map(s => `<button type="button" class="chip" data-stream="${s.id}" aria-pressed="false">${esc(s.chip)}</button>`).join('');
+chipWrap.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  const s = STREAMS.find(x => x.id === chip.dataset.stream);
+  $$('.chip', chipWrap).forEach(c => { const on = c === chip; c.classList.toggle('is-active', on); c.setAttribute('aria-pressed', String(on)); });
+  rotator.set(s.role);
+  heroForm._lead.setStream(s);
+  toast(`${s.label} noted in your application form.`);
+  track('sgt_interest_select', { stream: s.id });
+});
+
+const hero = $('.hero');
+if (finePointer && !reduceMotion) {
+  let raf = null, px = 0, py = 0;
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    px = ((e.clientX - r.left) / r.width - .5) * 2;
+    py = ((e.clientY - r.top) / r.height - .5) * 2;
+    if (!raf) raf = requestAnimationFrame(() => { hero.style.setProperty('--px', px.toFixed(3)); hero.style.setProperty('--py', py.toFixed(3)); raf = null; });
+  });
+}
+
+(function heroCanvas() {
+  const c = $('#heroCanvas');
+  if (!c || reduceMotion) return;
+  const ctx = c.getContext('2d');
+  let w = 0, h = 0, parts = [], raf = null;
+  const mouse = { x: -9999, y: -9999 };
+  const LINK = 130, LINK2 = LINK * LINK, M = 190, M2 = M * M;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = hero.clientWidth; h = hero.clientHeight;
+    c.width = w * dpr; c.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(90, Math.max(28, (w * h) / 16000)));
+    parts = Array.from({ length: n }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4,
+      r: Math.random() * 1.6 + .6, gold: Math.random() < .18
+    }));
+  }
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineWidth = 1;
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      const dxm = mouse.x - p.x, dym = mouse.y - p.y, dm2 = dxm * dxm + dym * dym;
+      if (dm2 < M2) { const f = (1 - dm2 / M2) * .0009; p.vx += dxm * f; p.vy += dym * f; }
+      p.vx *= .985; p.vy *= .985;
+      const sp = Math.hypot(p.vx, p.vy);
+      if (sp < .12) { p.vx += (Math.random() - .5) * .06; p.vy += (Math.random() - .5) * .06; }
+      if (sp > 1.4) { p.vx *= 1.4 / sp; p.vy *= 1.4 / sp; }
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -10) p.x = w + 10; else if (p.x > w + 10) p.x = -10;
+      if (p.y < -10) p.y = h + 10; else if (p.y > h + 10) p.y = -10;
+      for (let j = i + 1; j < parts.length; j++) {
+        const q = parts[j], dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy;
+        if (d2 < LINK2) {
+          ctx.strokeStyle = `rgba(255,255,255,${((1 - d2 / LINK2) * .13).toFixed(3)})`;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+        }
+      }
+      if (dm2 < M2) {
+        ctx.strokeStyle = `rgba(255,209,26,${((1 - dm2 / M2) * .5).toFixed(3)})`;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+      }
+    }
+    for (const p of parts) {
+      ctx.fillStyle = p.gold ? 'rgba(255,209,26,.9)' : 'rgba(255,255,255,.55)';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+  hero.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
+  hero.addEventListener('pointerdown', e => { // click burst
+    if (e.target.closest('.lead-shell, a, button, input, select')) return;
+    const r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    parts.forEach(p => { const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1; if (d < 240) { p.vx += dx / d * 3 * (1 - d / 240); p.vy += dy / d * 3 * (1 - d / 240); } });
+  });
+  new IntersectionObserver(([en]) => {
+    if (en.isIntersecting && !raf) raf = requestAnimationFrame(frame);
+    else if (!en.isIntersecting && raf) { cancelAnimationFrame(raf); raf = null; }
+  }).observe(hero);
+  resize();
+  addEventListener('resize', debounce(resize, 200));
+})();
+
+// Ranking ticker
+const tickerItems = TICKER.map(([b, t]) => `<span class="ticker__item"><svg class="icon icon--sm"><use href="#i-star"/></svg><b>${esc(b)}</b>${esc(t)}</span>`).join('');
+$('.ticker__track').innerHTML = tickerItems + tickerItems;
+
+/* =====================================================================
+   PROGRAMMES EXPLORER
+   ===================================================================== */
+const grid = $('.pgrid');
+const tabsEl = $('.tabs');
+const tabInd = $('.tabs__ind');
+const emptyEl = $('.pempty');
+const STREAM_ICON = { medical: 'i-activity', engineering: 'i-cpu', management: 'i-briefcase', law: 'i-book', design: 'i-sparkle', sciences: 'i-flask' };
+const streamLabel = id => (STREAMS.find(s => s.id === id) || {}).label || '';
+
+tabsEl.insertAdjacentHTML('beforeend', STREAMS.map((s, i) => {
+  const n = s.id === 'all' ? FACULTIES.length : FACULTIES.filter(f => f.stream === s.id).length;
+  return `<button type="button" role="tab" class="tab${i === 0 ? ' is-active' : ''}" data-stream="${s.id}" aria-selected="${i === 0}">${esc(s.label)}<span class="tab__count">${n}</span></button>`;
+}).join(''));
+
+grid.innerHTML = FACULTIES.map(f => `
+  <article class="pcard" data-id="${f.id}" data-stream="${f.stream}" data-search="${esc((f.name + ' ' + f.programs.join(' ') + ' ' + f.keys).toLowerCase())}" tabindex="0" aria-label="${esc(f.name)}: get fees and eligibility">
+    <svg class="icon pcard__mark" aria-hidden="true"><use href="#${STREAM_ICON[f.stream]}"/></svg>
+    <img src="${IMG + f.img}" alt="" loading="lazy" decoding="async">
+    <span class="pcard__tag">${esc(streamLabel(f.stream))}</span>
+    ${f.badge ? `<span class="pcard__badge">${esc(f.badge)}</span>` : ''}
+    <div class="pcard__body">
+      <h3 class="pcard__name">${esc(f.name)}</h3>
+      <div class="pcard__programs">${f.programs.map(p => `<span>${esc(p)}</span>`).join('')}</div>
+      <span class="pcard__cta">Get fees &amp; eligibility <i><svg class="icon icon--sm"><use href="#i-arrow"/></svg></i></span>
+    </div>
+  </article>`).join('') + `
+  <div class="pcta">
+    <div><h3>Not sure which programme fits you?</h3><p>Book a free 1:1 session with an SGT career counsellor.</p></div>
+    <button class="btn btn--sm" type="button" data-apply="programmes-help" data-title="Find the right programme for you">Book free counselling <svg class="icon"><use href="#i-arrow"/></svg></button>
+  </div>`;
+
+grid.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+const openFaculty = card => {
+  const f = FACULTIES.find(x => x.id === card.dataset.id);
+  openLead({ faculty: f.id, title: `Get fees & eligibility for ${f.name}`, source: 'programmes' });
+};
+grid.addEventListener('click', e => { const card = e.target.closest('.pcard'); if (card) openFaculty(card); });
+grid.addEventListener('keydown', e => { const card = e.target.closest('.pcard'); if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openFaculty(card); } });
+
+let activeStream = 'all', query = '';
+function moveIndicator() {
+  const t = $('.tab.is-active', tabsEl);
+  tabInd.style.left = t.offsetLeft + 'px';
+  tabInd.style.width = t.offsetWidth + 'px';
+}
+function applyFilter() {
+  grid.classList.add('is-filtering');
+  setTimeout(() => {
+    let shown = 0;
+    $$('.pcard', grid).forEach(c => {
+      const ok = (activeStream === 'all' || c.dataset.stream === activeStream) && (!query || c.dataset.search.includes(query));
+      c.hidden = !ok;
+      if (ok) { c.style.setProperty('--i', shown++); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+    });
+    emptyEl.hidden = shown > 0;
+    grid.scrollLeft = 0;
+    grid.classList.remove('is-filtering');
+  }, reduceMotion ? 0 : 180);
+}
+tabsEl.addEventListener('click', e => {
+  const t = e.target.closest('.tab');
+  if (!t) return;
+  $$('.tab', tabsEl).forEach(x => { const on = x === t; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', String(on)); });
+  activeStream = t.dataset.stream;
+  moveIndicator();
+  t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  applyFilter();
+  track('sgt_programme_filter', { stream: activeStream });
+});
+$('.search input').addEventListener('input', debounce(e => { query = e.target.value.trim().toLowerCase(); applyFilter(); }, 160));
+addEventListener('resize', debounce(moveIndicator, 150));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveIndicator);
+moveIndicator();
+
+/* =====================================================================
+   RECRUITERS MARQUEE + FAQ
+   ===================================================================== */
+const half = Math.ceil(RECRUITERS.length / 2);
+[[RECRUITERS.slice(0, half), 1], [RECRUITERS.slice(half), 2]].forEach(([list, n]) => {
+  const html = list.map(r => `<span class="logo-chip">${esc(r)}</span>`).join('');
+  $(`.marquee__row[data-row="${n}"]`).innerHTML = html + html;
+});
+
+const faqEl = $('.faq');
+faqEl.innerHTML = FAQS.map(([q, a], i) => `
+  <div class="faq-item${i === 0 ? ' is-open' : ''}">
+    <button class="faq-item__q" type="button" aria-expanded="${i === 0}" aria-controls="faq-a-${i}" id="faq-q-${i}">${esc(q)}<span class="faq-item__ico" aria-hidden="true"></span></button>
+    <div class="faq-item__a" id="faq-a-${i}" role="region" aria-labelledby="faq-q-${i}"><div><p>${esc(a)}</p></div></div>
+  </div>`).join('');
+faqEl.addEventListener('click', e => {
+  const q = e.target.closest('.faq-item__q');
+  if (!q) return;
+  const item = q.parentElement;
+  const open = !item.classList.contains('is-open');
+  $$('.faq-item', faqEl).forEach(it => { it.classList.remove('is-open'); $('.faq-item__q', it).setAttribute('aria-expanded', 'false'); });
+  if (open) { item.classList.add('is-open'); q.setAttribute('aria-expanded', 'true'); track('sgt_faq_open', { question: q.textContent.trim() }); }
+});
+
+/* =====================================================================
+   SCROLL REVEAL, COUNTERS, STEPS, SPOTLIGHT, MAGNETIC
+   ===================================================================== */
+const fmt = (n, dec) => n.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+function countUp(el) {
+  const raw = el.dataset.count, target = parseFloat(raw), dec = (raw.split('.')[1] || '').length;
+  const pre = el.dataset.prefix || '', suf = el.dataset.suffix || '';
+  if (reduceMotion) { el.textContent = pre + fmt(target, dec) + suf; return; }
+  const t0 = performance.now(), dur = 1800;
+  const tick = now => {
+    const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 4);
+    el.textContent = pre + fmt(target * e, dec) + suf;
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+$$('[data-count]').forEach(el => { el.textContent = (el.dataset.prefix || '') + '0' + (el.dataset.suffix || ''); });
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    const el = en.target;
+    el.classList.add('is-in');
+    if (el.dataset.count) countUp(el);
+    io.unobserve(el);
+  });
+}, { threshold: .15, rootMargin: '0px 0px -6% 0px' });
+$$('[data-reveal], [data-count], .steps, .pmetrics').forEach(el => io.observe(el));
+
+$$('.tile').forEach(t => t.addEventListener('pointermove', e => {
+  const r = t.getBoundingClientRect();
+  t.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}));
+
+if (finePointer && !reduceMotion) {
+  $$('.magnetic').forEach(b => {
+    b.addEventListener('pointermove', e => {
+      const r = b.getBoundingClientRect();
+      b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .22}px, ${(e.clientY - r.top - r.height / 2) * .3}px)`;
+    });
+    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+  });
+}
+
+})();
+</script>
+</body>
+</html>
